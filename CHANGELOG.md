@@ -5,7 +5,7 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
-### 1:03 PM CT: Multi-parcel reports: proper names, no stray commas, whole-site acreage (`matthew/vigilant-gates-jr09wi`)
+### 1:03 PM CT: Multi-parcel reports: proper names, no stray commas, whole-site acreage (`matthew/vigilant-gates-jr09wi`, a0bd5e7)
 Fixes from a real four-parcel export on the Waller / Harris county line.
 - **No more "4 parcels at" or ", TX 77484":** some county records have no street for raw land, only a state and ZIP, and the app was showing that as the address and building the report's title from it. A record with no street now shows a dash, the address is no longer repeated ("FM 362, TX 77484, TX, 77484"), and a report on several parcels is named from the first parcel that has a street (**4 parcels at FM 362**), else by their one owner or their city.
 - **Counties listed once:** "WALLER County, HARRIS County, Harris County, TX" now reads "Waller County, Harris County, TX".
