@@ -5,6 +5,10 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
+### 4:44 PM CT: A plan taken from a project names its real address and counties (`matthew/magical-albattani-zexrfq`, 698beeb)
+- **Plan headers:** a layout opened from a project now reads with the address the project is named for (not the first parcel on the list, or one labelled only by its owner) and every county the site lies in, in normal capitals: "0 FM 362, Waller, TX 77484 · Harris and Waller Counties, Texas" for the H-E-B OFFER, which crosses the county line. The same line goes on the sheet's title block.
+- **H-E-B OFFER:** the four options re-opened from the project so their headers carry their own descriptions (not the gas station they started from), and their driveways named: Main entry, West entrance, Truck entrance, H-E-B Fuel entrance.
+
 ### 4:11 PM CT: H-E-B OFFER options redrawn after review (`matthew/magical-albattani-zexrfq`, 30fa306)
 - **No pads:** the restaurant and bank pad buildings, their parking and drive-thrus are gone from the two options with shops.
 - **No parking in odd spots:** the parking row squeezed between the front drive and FM 362 is gone from every option; the fields are sized to what each option needs (about 12-25% over the count instead of up to 73%), with the store pulled up to the field so no empty strip is left along the road.

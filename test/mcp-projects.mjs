@@ -201,6 +201,14 @@ if (localChrome()) {
   assert.ok(db.objects.has('site-files/' + f.path), 'stored in the platform’s own site-files bucket');
   PR.hooks.readFile = null; }
 
+// a plan taken from a project names the parcel the project is named for and every county it lies in, in title case
+{ const PL = await import('../lib/mcp/plans.mjs'), p = { name: 'H-E-B OFFER - 0 FM 362, WALLER, TX 77484', parcels: [{ label: '0 FIELDS STORE RD, WALLER, TX 77484', county: 'HARRIS' }, { label: 'FM362 DEVELOPMENT LLC', county: 'Harris County' }, { label: '0 FM 362, WALLER, TX 77484', county: 'WALLER' }] };
+  assert.equal(PL.projectAddress(p), '0 FM 362, WALLER, TX 77484', 'the parcel the project is named for');
+  assert.equal(PL.projectCounty(p), 'Harris and Waller Counties, Texas', 'a site across a county line names both');
+  assert.equal(PL.projectAddress({ name: 'Lot', parcels: [{ label: 'OWNER LLC' }, { label: '12 Main St' }] }), '12 Main St', 'a street address, not an owner');
+  assert.equal(PL.projectAddress({ name: 'Lot', parcels: [{ label: 'OWNER LLC' }] }), 'Lot', 'else the project name');
+  assert.equal(PL.projectCounty({ parcels: [{ county: 'FORT BEND' }] }), 'Fort Bend County, Texas'); assert.equal(PL.projectCounty({ parcels: [] }), ''); }
+
 assert.ok(outbound.every(u => /tigerweb\.geo\.census\.gov/.test(u)), 'the only outbound requests were the (refused) road lines: ' + outbound.join(', '));
 await (await import('../lib/pdf.mjs')).closeBrowser(); // the plan pictures (site_plan) use the browser too
 console.log('mcp projects passed');
