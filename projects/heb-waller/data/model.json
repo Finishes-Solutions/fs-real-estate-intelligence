@@ -1,0 +1,46 @@
+{
+ "budget_A": {
+  "land": 4113371,
+  "hard": 47961663,
+  "soft": 5755400,
+  "contingency": 3357316,
+  "interest": 1498202,
+  "fee": 1997603,
+  "total": 64683555,
+  "per_store_sf": 616
+ },
+ "land_sale": {
+  "price": 3876840,
+  "premium_over_raw": 2907630
+ },
+ "build_to_suit": {
+  "rent": 4689558,
+  "value": 81557526,
+  "profit": 15650608,
+  "margin": 0.242
+ },
+ "pads_net_B_C": 2441538,
+ "inline_C": {
+  "cost": 13210470,
+  "noi": 1169122,
+  "profit": 2673458,
+  "yield": 0.0885
+ },
+ "held_land_uplift": {
+  "A": 3253932,
+  "B": 3047022,
+  "C": 2796552
+ },
+ "summary": {
+  "land_sale": {
+   "A": 2907630,
+   "B": 5349168,
+   "C": 8022626
+  },
+  "build_to_suit": {
+   "A": 15650608,
+   "B": 18092146,
+   "C": 20765604
+  }
+ }
+}
