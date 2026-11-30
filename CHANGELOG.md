@@ -3,6 +3,14 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-11-30
+
+### 12:29 PM CT: Projects sync again, reports from inside a project, and a TDLR outage no longer stops the nightly update (`matthew/jolly-dijkstra-oesk0z`, d55c154, f74629a)
+- **Projects sync again:** from Nov 16 until today no project reached the team's cloud. The cloud storage only accepted pictures and PDFs, so the save of any big project was refused, and that refusal also stopped the computer from sending its other projects and from fetching teammates' ones, so everything stayed on the computer it was made on. The storage now accepts projects (fixed on the live database today; within a minute the stuck projects arrived, 44 → 46, including the big one). The app also changed so that this can't block everything again: if one project can't be saved, the rest still sync, teammates' changes still come in, and a message names the one that's waiting.
+- **No sign-in for projects:** confirmed that the live site asks for no passcode or login: everyone who opens it sees and edits the same projects.
+- **Reports from a project:** an open site plan now has **Reports for these parcels** at the bottom of its panel on every step, and the project's **Overview** page has the same block: Parcel Map, Topography, Site Environmental, Area Report and Parcel Outline for all the project's parcels as one site. Before, a project had no report buttons, and the Reports page said "none open" or used the one parcel the plan was started from. The Reports page now uses the last project opened until you click a parcel on the map. Checked in a browser on the 3-parcel Waller sample project: each button sends all 3 parcels.
+- **TDLR outages:** when the state's construction-filings site is down (it caused 4 of the 12 failed nightly runs in November), the night's filings are skipped and kept as they were, and markets, area figures and the rest still update. Any other error still fails the run.
+
 ## 2026-11-17
 
 ### 1:25 PM CT: Site reports for several parcels at once (`matthew/vigilant-gates-jr09wi`, 4f38237, d43325d)

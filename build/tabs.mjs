@@ -67,3 +67,13 @@ export async function details(rows, cache, concurrency = 8) {
   rows.forEach(r => Object.assign(r, cache[r.ProjectNumber] || { street: '' }));
   return { fetched: todo.length - failed, failed };
 }
+
+// Is this error the state's TABS site being down (or answering garbage), rather than a bug of ours? The refresh then
+// keeps the last good filings and goes on with everything else (build.mjs). Covered: a list or detail request that ran
+// out of tries or was refused (HttpError on a tdlr.texas.gov URL), a maintenance page instead of JSON, too many failed
+// detail pages, and a collapsed list (the shrink guard).
+export function tdlrDown(e) {
+  if (!e) return false;
+  const msg = String(e.message || e), url = String(e.url || '');
+  return /(^|\.)tdlr\.texas\.gov/i.test(url) || /tdlr\.texas\.gov/i.test(msg) || /^TABS (search|detail)/.test(msg) || /refusing to overwrite the last good filings/.test(msg);
+}
