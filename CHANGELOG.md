@@ -5,7 +5,7 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
-### 4:11 PM CT: H-E-B OFFER options redrawn after review (`matthew/magical-albattani-zexrfq`, COMMIT)
+### 4:11 PM CT: H-E-B OFFER options redrawn after review (`matthew/magical-albattani-zexrfq`, 30fa306)
 - **No pads:** the restaurant and bank pad buildings, their parking and drive-thrus are gone from the two options with shops.
 - **No parking in odd spots:** the parking row squeezed between the front drive and FM 362 is gone from every option; the fields are sized to what each option needs (about 12-25% over the count instead of up to 73%), with the store pulled up to the field so no empty strip is left along the road.
 - **Fuel driveway:** H-E-B Fuel has its own driveway off FM 362 again in every option (it was missing).
