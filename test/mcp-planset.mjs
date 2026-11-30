@@ -102,5 +102,15 @@ console.log('mcp plan_set errors ok');
   assert.match(text(r), /Download:/, 'finished across calls'); assert.ok(!(await ST.getJSON(mem, 'jobs/' + id + '/job.json')).lease, 'lease given back');
   C.hooks.later = null; C.hooks.replyMs = null; PSET.hooks.ai = goodAI; ST.hooks.store = null; }
 console.log('mcp plan_set in the background ok');
+// ---------- a set bigger than storage takes in one file: volumes in sheet order, each with its own link ----------
+{ ST.hooks.store = mem; PSET.hooks.maxObject = 1200; // (a tiny limit: the test pages are about a kilobyte each)
+  r = await callTool('plan_set', { plan_id: 'plan0000001', sections: ['civil'] }); let id = (/job_id "([\w-]+)"|Job: ([\w-]+)/.exec(text(r)) || [])[1] || /Job: ([\w-]+)/.exec(text(r))[1];
+  for (let k = 0; k < 12 && !/volumes, in sheet order/.test(text(r)); k++) { T += 1000; r = await callTool('plan_set_status', { job_id: id }); }
+  assert.match(text(r), /comes in \d+ volumes, in sheet order/, 'a set over the limit comes in volumes');
+  const j = await ST.getJSON(mem, 'jobs/' + id + '/job.json'), links = r.content.filter(c => c.type === 'resource_link');
+  assert.ok(j.file.parts.length >= 2, 'two or more volumes'); assert.equal(links.length, j.file.parts.length, 'a link for each volume');
+  assert.deepEqual(j.file.parts.flatMap(p => p.sheets), j.file.sheets, 'every sheet once, in order');
+  for (const p of j.file.parts) { const b = await mem.get(p.path); assert.ok(b && (await PDFDocument.load(b)).getPageCount() === p.sheets.length, p.name + ' holds its sheets'); }
+  PSET.hooks.maxObject = null; ST.hooks.store = null; }
 if (process.env.CHROME_PATH) await (await import('../lib/pdf.mjs')).closeBrowser();
 console.log('mcp plan_set tests passed');

@@ -1,0 +1,43 @@
+# Grocery anchors (H-E-B and other full-line grocers)
+
+What the app knows about laying out and drawing a full-line grocery store, where each number comes from, and what is
+still missing. Added Nov 30, 2026 for the H-E-B OFFER at 0 FM 362, Waller (`projects/heb-waller`).
+
+## Reference stores
+
+Five H-E-B stores near Hockley, from the team's aerial site comparison (Nov 30, 2026; HCAD 2026 parcel records, H-E-B
+store pages, developer site plans, Esri imagery Nov 2025-Jan 2026):
+
+| Store | Address | Grocery tract | Full mapped site | Notes |
+|---|---|---|---|---|
+| Fairfield Market (656) | 28550 US-290 | 14.25 ac (+0.92 ac pad) | 78.39 ac | store fronts the main field toward US-290; pickup along the NW wall; fuel by the frontage-road entrance |
+| Bridgeland (806) | 20017 Bridgeland Creek Pkwy | 15.87 ac | 23.37 ac | 128,000 sf; parallel pickup bays under a long canopy on the NW side; fuel at the east corner |
+| Market at Tuckerton (709) | 9722 Fry Rd | 15.77 ac | 25.09 ac | entrances face Fry Rd; fuel canopy on the Fry Rd edge |
+| Cypress Market (020) | 24224 Northwest Fwy | 14.66 ac | 38.39 ac | pickup in a signed front row; fuel beside the Barker Cypress entrance |
+| Grant & Spring Cypress (698) | 14100 Spring Cypress Rd | 14.92 ac | 20.26 ac | ~90,000 sf; diagonal parking rows; pickup bays along the SE side |
+
+Also from H-E-B's newsroom: Jordan Ranch (Katy) 116,000 sf with a 37-stall curbside zone, fuel and car wash; Fry Road
+(Cypress) 100,000 sf on a 15-acre site with fuel and car wash; El Dorado (Webster) 107,000 sf with fuel and a pharmacy
+drive-thru.
+
+## What the app does with it
+
+- **Building type `grocery`** (`lib/btypes.mjs`): 105,000 sf, about 250 ft deep, 24 ft floor to roof, 5 spaces a 1,000 sf
+  (an estimate: grocers ask 4.5-5.5). Read from words naming a grocer or "grocery store" / "supermarket".
+- **Plan sets** (`lib/plandesign.mjs` `isGrocery`, `groceryDesign`, `GROCERY_PROGRAM`): a retail building marked
+  `btype: 'grocery'`, or over 20,000 sf and named for a grocer, is one store: Claude gets the grocery program (not the
+  multi-tenant shell), and the rule-based plan it improves is a full grocery layout on a 420 x 250 ft store, stretched to
+  the footprint: vestibules and front end, curbside staging (front left, door to the pickup stalls), pharmacy and clinic
+  with a drive-thru window (front right), produce / center store / general merchandise, meat, deli and dairy along the
+  back, prep rooms, walk-in coolers and freezers, receiving with three dock doors (back left), offices, break room.
+  Occupancy M, sprinklered. Before Nov 30 a 105,000 sf "retail" building was drawn as 12 tenant bays.
+- **The typed editor** (`lib/siteedit.mjs`, `plan_edit`): angled parking (`angle` 60 / 45, `flow`), drive-thru lanes
+  (`lane: 'drive-thru'`), and canopies over drives and stalls are not overlaps (`lib/siteplan.mjs` check).
+
+## Still missing
+
+- The layout engine does not yet place the grocery program on its own (store + curbside canopy + pharmacy lane + truck
+  court + fuel + wash) from a sentence: the H-E-B options were drawn with typed edits (`projects/heb-waller/scripts/heb_site.mjs`).
+  That script is the pattern to turn into an engine recipe.
+- No swept-path (WB-67) check on the truck route and court; dock doors are drawn, not counted against a rule.
+- Curbside stall counts and canopy sizes are from the reference stores, not an H-E-B standard (none is public).
