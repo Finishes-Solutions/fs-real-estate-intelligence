@@ -125,11 +125,12 @@ export function initSitePlan(ctx) {
   }
   // the team's copy is the real one (api/projects.js): changes go up in batches the server can take, and only projects
   // the server confirms by id count as saved; then the index says what changed elsewhere and only those come down
-  let tooBig = new Set();
+  let tooBig = new Set(), saidUp = 0;
   async function sync() {
     if (syncing || !loaded || !navigator.onLine) return; syncing = true;
     const h = { 'Content-Type': 'application/json', 'x-field-code': get(CODE_KEY) };
     const notUp = r => { shared = r.status === 503 || r.status === 401 ? false : shared; syncSaid([401, 404, 405, 503].includes(r.status) ? null : false); };
+    let upFailed = false; const failedUp = new Set();
     try {
       if (db.dirty.length || db.gone.length) {
         const copies = db.projects.filter(p => db.dirty.includes(p.id)).map(p => { const c = RUN.syncCopy(p); return { id: p.id, u: p.updated, c, n: JSON.stringify(c).length }; });
@@ -139,9 +140,13 @@ export function initSitePlan(ctx) {
         let gone = db.gone.slice();
         for (const B of batches) {
           const r = await fetch('api/projects', { method: 'POST', headers: h, body: JSON.stringify({ projects: B.map(x => x.c), deletes: gone, name: get(NAME_KEY) }) });
-          if (!r.ok) { notUp(r); return; } // not set up: this device only
+          if ([401, 404, 405, 503].includes(r.status)) { notUp(r); return; } // not set up: this device only
+          // any other failure (the database or file store refusing): kept here to send again, and the team's changes still
+          // come down below, so one project that won't save never stops this device seeing everyone else's (Nov 16-30)
+          if (!r.ok) { upFailed = true; break; }
           const d = await r.json().catch(() => ({})), done = new Set([...(d.savedIds || B.map(x => x.id)), ...(d.newerIds || [])]); // (newer: the team's copy wins, and comes down below)
           for (const id of d.tooBig || []) tooBig.add(id);
+          for (const id of d.failedIds || []) { upFailed = true; failedUp.add(id); }
           db.dirty = db.dirty.filter(id => !B.some(x => x.id === id && done.has(id) && db.projects.find(p => p.id === id)?.updated === x.u));
           db.gone = db.gone.filter(id => !gone.includes(id)); gone = [];
         }
@@ -158,7 +163,8 @@ export function initSitePlan(ctx) {
           if (i < 0) { db.projects.push(p); changed = true; } else if (t(p.updated) > t(db.projects[i].updated)) { db.projects[i] = p; changed = true; } }
         want = more.concat(want.slice(ask.length)); if (!got.projects?.length && more.length) break; // (one project bigger than an answer: never)
       }
-      syncSaid(tooBig.size && tooBig.has(ed?.pid) ? false : true);
+      syncSaid((tooBig.size && tooBig.has(ed?.pid)) || (upFailed && (!failedUp.size || failedUp.has(ed?.pid))) ? false : true);
+      if (failedUp.size && Date.now() - saidUp > 600000) { saidUp = Date.now(); const names = db.projects.filter(p => failedUp.has(p.id)).map(p => p.name); if (names.length) ctx.toast(names.join(', ') + (names.length > 1 ? ' haven’t' : ' hasn’t') + ' reached the team’s copy yet; this device keeps trying.'); }
       if (tooBig.size) { const names = db.projects.filter(p => tooBig.has(p.id)).map(p => p.name); tooBig = new Set(); if (names.length) ctx.toast(names.join(', ') + ' is too big for the team’s copy, so it is kept on this device only. Delete some options or renderings to make it smaller.'); }
       if (changed) { persist(); badge(); if (ctx.view === 'projects') render(); }
     } catch (e) { syncSaid(false); /* offline: try again on the next change or when back online */ }
@@ -265,6 +271,27 @@ export function initSitePlan(ctx) {
     const rec = { key: '', label: pc.situs || pc.owner || 'Parcel', owner: pc.owner || '', propId: pc.propId || null, marketValue: pc.marketValue || null, landValue: pc.landValue || null, acres: g ? +(geomAcres(g, center)).toFixed(3) : null, center: cc.map(v => +v.toFixed(6)), geometry: llRound(g) || null,
       ...Object.fromEntries([['address', pc.situsStreet || pc.situs], ['city', pc.situsCity], ['zip', pc.situsZip], ['county', pc.county]].filter(([, v]) => v).map(([k, v]) => [k, String(v).slice(0, 120)])) }; // (the address and ZIP: the feasibility study's market check reads the ZIP)
     rec.key = parcelKey(rec); return rec; };
+  // what the site reports (src/sitereports.js: Parcel Map, Topography, Site Environmental, Area Report, outline) are made
+  // for inside a project: the parcels of the open option's site (every one picked, as one site), else all the project's
+  // parcels. A project's parcel record keeps the card's fields under shorter names; the report server reads the card's.
+  function reportTarget(p, keys) {
+    if (!p) return null;
+    const recs = (keys?.length ? keys.map(k => p.parcels.find(x => x.key === k)) : p.parcels).filter(r => r?.geometry?.coordinates?.length);
+    if (!recs.length) return null;
+    const parcels = recs.map(r => ({ ...r, situs: r.address || r.label || '', situsStreet: r.address || '', situsCity: r.city || '', situsZip: r.zip || '' }));
+    const mid = r => { if (r.center?.length === 2) return r.center; const g = r.geometry, ring = g.type === 'Polygon' ? g.coordinates[0] : g.coordinates?.[0]?.[0]; return ring?.length ? SP.centroid(ring) : null; };
+    const cs = recs.map(mid).filter(c => c?.length === 2 && c.every(isFinite)), center = cs.length ? [cs.reduce((t, c) => t + c[0], 0) / cs.length, cs.reduce((t, c) => t + c[1], 0) / cs.length] : null;
+    if (!center) return null;
+    return { parcels, center, label: recs.length === 1 ? parcels[0].situs || p.name : p.name + ' · ' + recs.length + ' parcels' };
+  }
+  const planKeys = pl => pl ? pl.parcels || (pl.parcel ? [pl.parcel] : []) : [];
+  // the open option's parcels while a plan is open on the map; the project's on its page (the Reports page reads this too)
+  // the last project (and option) open here: the Reports page keeps offering its parcels after the plan is closed
+  let lastRep = null;
+  ctx.lastProjectReportTarget = () => { const q = lastRep && db.projects.find(x => x.id === lastRep.pid); return q ? reportTarget(q, lastRep.keys) || reportTarget(q) : null; };
+  ctx.projectReportTarget = () => ed && P() ? reportTarget(P(), planKeys(PL())) || reportTarget(P()) : ctx.view === 'projects' && cur ? reportTarget(db.projects.find(x => x.id === cur)) : null;
+  const reportsHtml = (t, what) => ctx.siteReportButtons ? '<div class="bsec site-rep" id="spReports"><div class="lt">Reports for ' + (t ? t.parcels.length === 1 ? 'this parcel' : 'these ' + t.parcels.length + ' parcels' : what) + '</div>' +
+    (t ? ctx.siteReportButtons(t, { always: true }) : '<div class="rnote">Add a parcel with an outline to make its reports.</div>') + '</div>' : '';
   // the site boundary for a set of parcels (one outline, or several merged). Parcels that don't touch are joined across
   // the gap between them (SP.bridgeParcels): filled in as site, or, where the map shows a road in it, kept as a no-build
   // road strip (gapPieces)
@@ -2096,9 +2123,12 @@ export function initSitePlan(ctx) {
       ctx.cardNav(secs.map(x => [x.id, x.label])) + '</div>' +
       (noRing || !SP.hasDesign(pl) && ed.run?.kind !== 'build' ? '' : '<div class="bover" id="spOver">' + overview(pl, prog) + '</div>') + plansHtml(p, pl, 'sp-plans-ph') +
       '<div class="sp-body">' + guardBanner(pl) + confirmHtml(pl) + (inLayout ? staleBar(pl) : '') + (drawing ? '' : stageHeadHtml(p, pl, stage)) + secs.map(x => x.html()).join('') +
+      (drawing ? '' : reportsHtml(reportTarget(p, planKeys(pl)) || reportTarget(p), 'this site')) + // (every parcel of the site, as one; on every step)
       (drawing ? '' : '<div class="sp-foot"><button type="button" class="btn sm ghost sp-del" id="spDelPlan">Delete This Option</button></div>') + '</div>';
     card.classList.add('open', 'sp-mode');
     const $ = q => card.querySelector(q), on = (q, fn) => { const el = $(q); if (el) el.onclick = fn; };
+    lastRep = { pid: p.id, keys: planKeys(pl) };
+    { const rep = $('#spReports'); if (rep) ctx.wireSiteReports?.(rep, reportTarget(p, planKeys(pl)) || reportTarget(p)); } // the site reports for the site's parcels
     card.scrollTop = scroll;
     if (selNew && phone() && !card.classList.contains('half') && !card.classList.contains('full')) { sheetQuiet = true; card.classList.remove('min'); card.classList.add('half'); } // phones: the sheet comes up to show it
     if (focusId) { const f = card.querySelector('#' + CSS.escape(focusId)); if (f && f !== document.activeElement) try { f.focus({ preventScroll: true }); } catch (e) {} }
@@ -4975,6 +5005,7 @@ export function initSitePlan(ctx) {
       '<section class="pj-sec"><div class="lt">Parcels' + (p.parcels.length ? ' · ' + f0(p.parcels.length) : '') + '</div>' + (p.parcels.length ? '<div class="pj-prows">' + p.parcels.map(x => '<div class="pj-prow"><span class="pj-pi">' + PIN + '</span><div class="pj-pm"><b>' + esc(x.label) + '</b><span>' +
           [x.owner ? esc(x.owner) : '', x.acres ? x.acres.toFixed(2) + ' acres' : '', x.marketValue ? 'appraised ' + money(x.marketValue) : ''].filter(Boolean).join(' · ') + '</span></div><button type="button" class="btn" data-parcel="' + esc(x.key) + '">Show on Map</button></div>').join('') + '</div>'
         : startHtml(p)) + '</section>' +
+      (p.parcels.length ? '<section class="pj-sec">' + reportsHtml(reportTarget(p), 'these parcels') + '</section>' : '') +
       '<div class="pj-foot"><span></span><button type="button" class="lnk pj-del" data-delp="1">Delete Project</button></div>';
   }
   const startHtml = p => '<div class="pj-start"><b>No parcels yet</b><p>Find the parcel on the map, click it, then <b>Site plan</b> at the top of its card and choose <b>Add to ' + esc(p.name) + '</b>. Or click the corners of the site yourself.</p><div class="btnrow"><button type="button" class="btn primary" data-find="1">Find a Parcel</button><button type="button" class="btn" data-draw="1">Draw a Site</button></div></div>';
@@ -5527,6 +5558,8 @@ export function initSitePlan(ctx) {
     on('[data-delp]', () => { if (!confirm('Delete the project ' + p.name + ' and its ' + plural(p.plans.length, 'plan') + '? ' + (shared === true ? 'This removes it for the team too.' : 'This removes it from this device.'))) return; db.projects = db.projects.filter(x => x.id !== p.id); db.dirty = db.dirty.filter(i => i !== p.id); db.gone.push(p.id); cur = null;
       for (const pl of p.plans) for (const r of pl.renders || []) { rdel(r.id); rdel(r.id + ':m'); } // its pictures on this device
       if (away?.pid === p.id) hideAway(); if (resume?.pid === p.id) clearResume(); save(); ctx.scheduleHash?.(); });
+    lastRep = { pid: p.id, keys: null };
+    if (tab === 'overview') { const rep = root.querySelector('#spReports'); if (rep) ctx.wireSiteReports?.(rep, reportTarget(p)); }
     if (tab === 'overview') { // Regrid fetched on one of the parcels' cards since: its city and zoning count now; the jurisdiction is looked up once
       let ch = false; for (const x of p.parcels) ch = regridOn(x) || ch; if (ch) { quietSave(p); setTimeout(() => render()); }
       if (needSite(p)) gatherSite(p); // (the card already says Checking…)
