@@ -62,7 +62,8 @@ export function build(opt = 'A') {
     while (x + M <= Math.min(w - 5, fieldEast) + 0.01) {
       if (curbBlock && x >= curbBlock[0] - 0.01 && x < curbBlock[1] - 0.01) { x = curbBlock[1]; continue; }
       const nextToWalk = Math.abs(x + M - (w - 5)) < 1 || walks.some(v => Math.abs(x - (v + 5)) < 1);
-      module(x, Y0, Y1, k++, nextToWalk ? (opt === 'C' && x < 800 ? 3 : 5) : 0); x += M;
+      const byWestShops = opt === 'C' && Math.abs(x + M - curbBlock[0]) < 1; // (the row in front of the west shops' door)
+      module(x, Y0, Y1, k++, nextToWalk ? 5 : byWestShops ? 5 : 0); x += M;
     }
     if (w === Infinity) break;
     walk(w - 5, Y0 - 10, Y1 + 10); x = w + 5;
@@ -100,7 +101,7 @@ function pads(add, row, drive, thru) {
   drive([[1543, 345], [1620, 345], [1620, 960], [1543, 960]], 26, 'Pad drive');
   add({ kind: 'building', outline: R(1700, 380, 1770, 430), use: 'restaurant', floors: 1, sf: 3500, name: 'Pad 1 · QSR with drive-thru' });
   row(1642, 405, 90, 90, 10); thru([[1633, 470], [1790, 470], [1790, 352], [1633, 352]]);
-  add({ kind: 'building', outline: R(1690, 540, 1800, 600), use: 'restaurant', floors: 1, sf: 6600, name: 'Pad 2 · Sit-down restaurant' });
+  add({ kind: 'building', outline: R(1662, 540, 1772, 600), use: 'restaurant', floors: 1, sf: 6600, name: 'Pad 2 · Sit-down restaurant' });
   row(1642, 570, 100, 90, 11);
   add({ kind: 'building', outline: R(1700, 700, 1765, 750), use: 'office', floors: 1, sf: 3250, name: 'Pad 3 · Bank with drive-thru' });
   row(1642, 735, 70, 90, 7); thru([[1633, 790], [1785, 790], [1785, 685], [1633, 685]]);
@@ -120,7 +121,7 @@ function optionD(E, { add, row, island, drive, thru, canopy }) {
   add({ kind: 'drive', path: arcPts(r, 0, yEnd), width: 64, r: 0, name: 'Proposed thoroughfare (100 ft ROW)' });
   // the H-E-B south of the road, its back on the south line, its front facing the road; shops attached at its north end
   add({ kind: 'building', outline: R(1540, 400, 1790, 820), use: 'retail', floors: 1, sf: 105000, name: 'H-E-B' });
-  add({ kind: 'building', outline: R(1540, 820, 1630, 953), use: 'retail', floors: 1, sf: 11970, name: 'Inline shops' });
+  add({ kind: 'building', outline: R(1540, 820, 1630, 909), use: 'retail', floors: 1, sf: 8010, name: 'Inline shops' });
   drive([[1510, 42], [1510, 1075]], 30, 'Main drive and storefront fire lane');
   drive([[1510, 163], [1605, 163]], 26, 'Fuel drive');
   const pr = r - half - 25 - 13;                                                  // the perimeter drive along the road, inside a 25 ft buffer
@@ -148,6 +149,7 @@ function optionD(E, { add, row, island, drive, thru, canopy }) {
   // employee and overflow parking along the store's south side, between the fuel lot and the pharmacy lane; a row each
   // side of the cross drive
   add({ kind: 'parking', x: 1653, y: 349, w: 254, d: M, turn: 0, angle: 60, flow: 1 });
+  row(1825, 478, 150, 90, null, 'Employee parking');                                  // along the back line, as at McKinney Falls
   row((band(163, 181) + 1495) / 2, 172, 1495 - band(163, 181) - 4, 180, null);
   row((arcX(r - half - 25, 132) + 14 + 1495) / 2, 128, 1495 - arcX(r - half - 25, 132) - 18, 0, null);
   drive([[arcX(r, 1130) + 30, 1130], [1870, 1130], [1870, 830]], 30, 'Truck route');
