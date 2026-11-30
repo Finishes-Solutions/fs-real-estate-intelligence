@@ -3,7 +3,7 @@
 //   GET ?index=1                          -> { index: [{ id, updated, deleted }] }
 //   GET ?ids=a,b                          -> { projects: [doc], more: [id] }   (more: didn't fit in this answer)
 //   GET                                   -> { projects: [doc], deleted: [id] }   (the old answer: 413 when too big)
-//   POST { projects: [doc], deletes: [id], name } -> { ok, saved, skipped, savedIds, newerIds, tooBig }   (a copy older than the team's is skipped)
+//   POST { projects: [doc], deletes: [id], name } -> { ok, saved, skipped, savedIds, newerIds, tooBig, failedIds }   (a copy older than the team's is skipped; failedIds: couldn't be stored, send again)
 // Uses the same optional team passcode as the notes (FIELD_ACCESS_CODE, header x-field-code).
 import { rateLimit, sameOrigin, clip } from './_lib/guard.mjs';
 import { conn as fieldConn } from './field.js';
@@ -105,12 +105,16 @@ export default async function handler(req, res) {
     const newer = new Map(have.map(r => [r.id, Date.parse(r.updated_at)]));
     const save = rows.filter(r => !(newer.get(r.id) > Date.parse(r.updated_at)));
     const tomb = dels.map(id => ({ id, name: '', doc: { id, deleted: true }, deleted: true, updated_by: name || null, updated_at: new Date().toISOString() }));
-    const put = []; for (const r of save) put.push(await stow(db, r));
+    // one project whose whole copy can't be stored (Nov 16-30: the bucket refused JSON) must not hold up the rest of the
+    // batch: it's left out, named in failedIds with the reason, and the browser keeps it to send again
+    const put = [], failed = [];
+    for (const r of save) { try { put.push(await stow(db, r)); } catch (e) { console.error('projects stow', r.id, e.message); failed.push({ id: r.id, why: clip(e.message, 200) }); } }
+    const stored = save.filter(r => !failed.some(f => f.id === r.id));
     if (put.length || tomb.length) await db.call('/rest/v1/site_projects?on_conflict=id', { method: 'POST', body: JSON.stringify([...put, ...tomb]), headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' } });
     for (const r of put) if (r.doc.big) await tidy(db, r.id).catch(() => {});
     for (const t of tomb) await storage(db, RF.MEDIA_BUCKET).list(t.id + '/doc/').then(f => f?.length && storage(db, RF.MEDIA_BUCKET).remove(f.map(x => t.id + '/doc/' + x.name))).catch(() => {}); // (a big project's whole copies go with it)
     // savedIds: in the team's copy now; newerIds: the team has a newer copy (this one wasn't saved); tooBig: over FULL
-    return res.json({ ok: true, saved: save.length, skipped: rows.length - save.length, deleted: tomb.length, savedIds: save.map(r => r.id), newerIds: rows.filter(r => !save.includes(r)).map(r => r.id), tooBig });
+    return res.json({ ok: true, saved: stored.length, skipped: rows.length - save.length, deleted: tomb.length, savedIds: stored.map(r => r.id), newerIds: rows.filter(r => !save.includes(r)).map(r => r.id), tooBig, failedIds: failed.map(f => f.id), failed });
   } catch (e) {
     if (missing(e)) return res.status(503).json({ error: 'Team sharing for projects isn’t set up yet (the site_projects table is missing).', local: true });
     console.error('projects', e.message); return res.status(502).json({ error: 'The team database didn’t answer. Your changes are kept on this device and will retry.' });
