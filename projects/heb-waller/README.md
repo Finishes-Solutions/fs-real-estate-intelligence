@@ -34,7 +34,7 @@ developed acres at the Waller guardrail). Live plans: B `mfXPKAFjB5K7`, C `UTSqZ
 | `out/HEB_Waller_Option_{A,B,C}_Site_Plan.pdf`, `out/HEB_Waller_Option_D_Thoroughfare_Site_Plan.pdf` | The live site plan sheets, 24 x 36 |
 | `out/option_{A,B,C,D}_angled_preview.png` | The layouts drawn locally |
 | `out/HEB_Waller_Option_A_Store_Sheets_Preview.pdf` | 12 sheets of Option A drawn with the new grocery design (C-101, A-101/201/301/601, S-101, M-101, P-101, E-201, FP-201, LS-101, G-003): rule-based design, rendered locally |
-| `out/HEB_Waller_Pricing_ProForma.xlsx` | Budget, deal structures, sensitivity, program; live formulas, every input with low / base / high and its source |
+| `out/HEB_Waller_Pricing_ProForma.xlsx` | H-E-B budget, returns for options B-E (no pads), sensitivity, program; live formulas, every input with low / base / high and its source |
 | `data/option_*.edits.json` | The typed edits that make each option from the base plan (sent to `plan_edit`) |
 | `data/base_plan_533ra1DVy14y.json` | The engine's fuel-station plan for the tract that every option starts from (terrain left out) |
 | `data/model.json` | The base-case numbers below |
@@ -48,14 +48,23 @@ python3 -I projects/heb-waller/scripts/model.py
 
 ## Base-case numbers (planning estimates)
 
-- H-E-B tract built (Option A; D is about the same): **$64.7M** (land $4.1M, hard $48.0M, soft $5.8M, contingency $3.4M,
-  interest $1.5M, fee $2.0M), about $616 a store sf including fuel, wash and land.
+No pad sites in any option (taken out of the layouts and the pro forma on review, Nov 30). The H-E-B itself prices the
+same in every option; the options differ by the shops attached to it.
+
+- H-E-B tract built (every option): **$64.7M** (land $4.1M, hard $48.0M, soft $5.8M, contingency $3.4M, interest $1.5M,
+  fee $2.0M), about $616 a store sf including fuel, wash and land.
 - Selling the 17.8 ac H-E-B tract at $5.00/sf: **$3.9M**, a **$2.9M** premium over today's raw value ($1.25/sf).
 - Build-to-suit at a 7.25% rent constant and a 5.75% cap: rent $4.7M, value $81.6M, **profit $15.7M** (24%). H-E-B
   usually buys and builds its own stores, so treat this as the upside case; the sensitivity sheet shows it at other
   spreads.
-- Inline shops (C): **$2.7M** profit at an 8.9% yield on cost. (The pads in the earlier B and C, $2.4M net, were taken out of the layouts on review; the workbook still carries them as a separate line.)
-- Held land once H-E-B opens: about **$2.8-3.3M** of uplift (speculative, not appraised).
+- Inline shops attached to the store, at $30/sf NNN, 7.25% cap, 8.9% yield on cost: C (19,980 sf) **$1.3M** profit,
+  D (39,930 sf) **$2.6M**, E (8,010 sf) **$0.5M**.
+
+| | B · H-E-B alone | C · shops one end | D · shops both ends | E · thoroughfare |
+|---|---|---|---|---|
+| Land-sale structure (tract premium + shops) | $2.9M | $4.2M | $5.5M | $3.4M |
+| Build-to-suit structure (BTS profit + shops) | $15.7M | $16.9M | $18.2M | $16.2M |
+| Held-land uplift once H-E-B opens (speculative) | $3.3M | $3.2M | $3.1M | $3.0M |
 
 ## Open items
 

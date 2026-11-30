@@ -1,4 +1,6 @@
-"""H-E-B OFFER, 0 FM 362, Waller TX: pricing and pro forma workbook for site options A, B and C.
+"""H-E-B OFFER, 0 FM 362, Waller TX: pricing and pro forma workbook for the project's site options B-E
+(B the H-E-B alone, C shops on one end, D shops on both ends, E the proposed thoroughfare). No pad sites: the
+restaurant and bank pads were taken out of the layouts on review (Nov 30, 2026).
 
 Writes out/HEB_Waller_Pricing_ProForma.xlsx with live formulas (change an Inputs base value and every sheet follows)
 and data/model.json (the base-case numbers the README quotes).
@@ -21,20 +23,20 @@ DATA = os.path.join(HERE, '..', 'data', 'model.json')
 # (key, label, low, base, high, unit, source)
 INPUTS = [
     ('sec', 'LAND', None, None, None, '', ''),
-    ('heb_ac', 'H-E-B tract (store, parking, curbside, truck court, fuel, car wash)', 16.0, 17.8, 20.0, 'ac', 'Measured on Option A (scripts/heb_site.mjs); the five Hockley-area H-E-B grocery tracts run 14.25-15.87 ac (reference study, Nov 30 2026)'),
-    ('pond_ac', 'Detention pond (shared)', 6.0, 7.24, 9.0, 'ac', 'Option A plan; Waller guardrail 1 ac-ft a developed acre, ~30 developed ac, ~5 ft working depth'),
-    ('pond_share', 'H-E-B share of the detention pond', 0.5, 0.6, 0.75, '%', 'Assumption: pro rata to impervious area; Options B/C carry the rest'),
+    ('heb_ac', 'H-E-B tract (store, parking, curbside, truck court, fuel, car wash)', 16.0, 17.8, 20.0, 'ac', 'Measured on Option B, the H-E-B alone (scripts/heb_site.mjs); the five Hockley-area H-E-B grocery tracts run 14.25-15.87 ac (reference study, Nov 30 2026)'),
+    ('pond_ac', 'Detention pond (shared)', 6.0, 7.24, 9.0, 'ac', 'Option B plan; Waller guardrail 1 ac-ft a developed acre, ~30 developed ac, ~5 ft working depth'),
+    ('pond_share', 'H-E-B share of the detention pond', 0.5, 0.6, 0.75, '%', 'Assumption: pro rata to impervious area; the shops and the held land carry the rest'),
     ('site_ac', 'Whole site', 84.8, 84.8, 84.8, 'ac', 'Measured outline of the 7 parcels (appraisal rolls say 86 ac)'),
     ('land_heb_psf', 'Sale price of the H-E-B tract', 3.50, 5.00, 7.00, '$/sf', 'Assumption. Appraisal 2026: FM 362 frontage APN 12672 $3.08/sf; 19730 FM 362 (in city) $4.05/sf. Grocery-anchor tracts trade above raw frontage'),
     ('land_raw_psf', 'Raw land value, rest of the site (today)', 0.90, 1.25, 1.75, '$/sf', 'Appraisal 2026: FM 362 54.9 ac APN 10763 $1.27/sf; APN 9152 $1.56/sf'),
     ('land_anchor_psf', 'Rest of the site once H-E-B is open (held land)', 1.75, 2.50, 3.50, '$/sf', 'Assumption: an open H-E-B commonly lifts adjoining pad and residential land; speculative, not appraised'),
     ('sec', 'H-E-B STORE (105,000 SF, ONE STORY)', None, None, None, '', ''),
-    ('store_sf', 'Store floor area', 90000, 105000, 128000, 'sf', 'Option A; the reference H-E-Bs run 90,000-128,000 sf (Grant & Spring Cypress 90k, Jordan Ranch 116k, Bridgeland 128k)'),
+    ('store_sf', 'Store floor area', 90000, 105000, 128000, 'sf', 'All options; the reference H-E-Bs run 90,000-128,000 sf (Grant & Spring Cypress 90k, Jordan Ranch 116k, Bridgeland 128k)'),
     ('shell_psf', 'Shell: tilt-wall, steel joists, TPO roof, slab, storefront', 120, 140, 165, '$/sf', 'Planning estimate, Houston large-format retail shell 2026'),
     ('fitout_psf', 'Interior build-out and MEP (lighting, HVAC, plumbing, sprinklers, finishes)', 70, 90, 115, '$/sf', 'Planning estimate'),
     ('equip_psf', 'Refrigeration, cases, food-service equipment, fixtures', 55, 75, 100, '$/sf', 'Planning estimate; often furnished and installed by the grocer'),
     ('sec', 'SITE WORK (H-E-B TRACT)', None, None, None, '', ''),
-    ('pave_sf', 'Paving: drives, parking, truck court, fuel lot', 330000, 354000, 380000, 'sf', 'Option A: drives 193,194 sf + parking 160,884 sf (measured)'),
+    ('pave_sf', 'Paving: drives, parking, truck court, fuel lot', 330000, 354000, 380000, 'sf', 'Option B (measured on the earlier layout: drives 193,194 sf + parking 160,884 sf; the redrawn B is within this range)'),
     ('pave_psf', 'Concrete paving (6-7 in, reinforced) with curb', 8.00, 9.50, 11.50, '$/sf', 'Planning estimate, Houston'),
     ('grade_psf', 'Clearing, earthwork and fine grading, developed area', 0.50, 0.85, 1.25, '$/sf', 'Planning estimate'),
     ('pond_cy', 'Detention excavation', 55000, 70000, 85000, 'cy', '7.24 ac x ~6 ft avg cut'),
@@ -43,14 +45,14 @@ INPUTS = [
     ('util', 'Water, sewer, fire line extensions and fees', 1000000, 1750000, 3000000, '$', 'Allowance. No MUD or water / sewer CCN found on the site (TCEQ, PUC): service must be confirmed; the biggest site-cost unknown'),
     ('landsc', 'Landscape, irrigation, screening wall at the truck court', 450000, 650000, 900000, '$', 'Allowance'),
     ('light', 'Site lighting, signage, pylon', 350000, 500000, 750000, '$', 'Allowance'),
-    ('txdot', 'FM 362 driveways, turn lanes (3 entrances)', 450000, 750000, 1200000, '$', 'Allowance; TxDOT driveway permits, deceleration lanes likely at 7,800 vpd'),
+    ('txdot', 'FM 362 driveways and turn lanes (2-4 driveways incl. H-E-B Fuel\'s)', 450000, 750000, 1200000, '$', 'Allowance; TxDOT driveway permits, deceleration lanes likely at 7,800 vpd'),
     ('sec', 'H-E-B FUEL AND CAR WASH', None, None, None, '', ''),
-    ('canopy_sf', 'Fuel canopy', 14000, 16740, 18000, 'sf', 'Option A plan (186 x 90 ft)'),
+    ('canopy_sf', 'Fuel canopy', 14000, 16740, 18000, 'sf', 'Every option (186 x 90 ft)'),
     ('canopy_psf', 'Canopy with lighting', 75, 90, 110, '$/sf', 'Planning estimate'),
-    ('mpd', 'Pumps (MPDs)', 8, 9, 12, 'ea', 'Option A plan: 3 islands; H-E-B Fuel commonly 8-12 MPDs'),
+    ('mpd', 'Pumps (MPDs)', 8, 9, 12, 'ea', 'Every option: 3 islands; H-E-B Fuel commonly 8-12 MPDs'),
     ('mpd_cost', 'Dispenser installed', 35000, 45000, 60000, '$/ea', 'Planning estimate'),
     ('ust', 'Underground tanks, piping, monitoring', 500000, 650000, 850000, '$', 'Planning estimate, 3 tanks'),
-    ('cstore_sf', 'Fuel store', 2000, 3000, 4500, 'sf', 'Option A plan'),
+    ('cstore_sf', 'Fuel store', 2000, 3000, 4500, 'sf', 'Every option'),
     ('cstore_psf', 'Fuel store, built and fitted', 300, 375, 450, '$/sf', 'Planning estimate'),
     ('wash', 'Express car wash: tunnel, equipment, vacuums, pay stations', 2200000, 2900000, 3800000, '$', 'Planning estimate, 110-130 ft express tunnel'),
     ('sec', 'SOFT COSTS AND FINANCING', None, None, None, '', ''),
@@ -64,20 +66,20 @@ INPUTS = [
     ('rent_const', 'Rent as a share of total project cost', 0.0675, 0.0725, 0.080, '%', 'Assumption: grocery build-to-suit rents are set as a return on cost'),
     ('cap_heb', 'Cap rate, H-E-B NNN lease', 0.0525, 0.0575, 0.065, '%', 'Assumption: H-E-B is private and rarely leases; strong credit, long term'),
     ('sale_cost', 'Sale costs', 0.01, 0.015, 0.02, '%', 'Assumption'),
-    ('sec', 'OPTION B / C: PADS AND INLINE SHOPS', None, None, None, '', ''),
-    ('pad_ac', 'Pad acreage (2 QSR, sit-down restaurant, bank)', 3.4, 3.8, 4.2, 'ac', 'Options B/C plan'),
-    ('pad_psf', 'Pad sale price, finished pad', 15, 20, 28, '$/sf', 'Assumption: grocery-anchored pads on FM 362; confirm with brokers'),
-    ('pad_work_psf', 'Pad site work and utilities to the pads', 3.00, 4.00, 5.50, '$/sf', 'Planning estimate'),
-    ('inline_sf', 'Inline shops (Option C)', 43200, 43200, 43200, 'sf', 'Option C plan (120 x 360 ft)'),
+    ('sec', 'INLINE SHOPS ATTACHED TO THE H-E-B (OPTIONS C, D, E); NO PADS', None, None, None, '', ''),
+    ('inline_sf_C', 'Inline shops, Option C (east end)', 19980, 19980, 19980, 'sf', 'Option C plan (222 x 90 ft)'),
+    ('inline_sf_D', 'Inline shops, Option D (both ends)', 39930, 39930, 39930, 'sf', 'Option D plan: 19,950 sf west + 19,980 sf east'),
+    ('inline_sf_E', 'Inline shops, Option E (north end)', 8010, 8010, 8010, 'sf', 'Option E plan (90 x 89 ft): all the pocket south of the road can park'),
     ('inline_cost_psf', 'Inline shops, shell + TI + their parking', 260, 300, 345, '$/sf', 'Planning estimate'),
     ('inline_rent', 'Inline rent, NNN', 26, 30, 34, '$/sf/yr', 'Assumption: new grocery-anchored shop space, NW Houston fringe'),
     ('inline_vac', 'Vacancy and credit loss', 0.05, 0.07, 0.10, '%', 'Assumption'),
     ('inline_opex', 'Unrecovered expenses', 0.02, 0.03, 0.05, '% EGI', 'Assumption'),
     ('cap_inline', 'Cap rate, inline shops', 0.065, 0.0725, 0.08, '%', 'Assumption'),
-    ('inline_land_ac', 'Inline shops land (building and parking)', 4.0, 4.6, 5.0, 'ac', 'Option C plan'),
+    ('inline_ac_ksf', 'Inline shops land (building and its parking) per 1,000 sf of shops', 0.06, 0.07, 0.09, 'ac', 'Footprint plus parking at the Waller ratio (about 4.2 a 1,000 sf, ~350 sf a stall with its aisle): ~0.07 ac a 1,000 sf'),
 ]
 
 INK, HEAD, SUB, PCT_KEYS = '1B1E1F', 'C8673D', 'F3EFEA', {'pond_share', 'soft', 'cont', 'fee', 'rate', 'ltc', 'rent_const', 'cap_heb', 'sale_cost', 'inline_vac', 'inline_opex', 'cap_inline'}
+OPTS = [('B', 'B · H-E-B alone', None), ('C', 'C · shops one end', 'inline_sf_C'), ('D', 'D · shops both ends', 'inline_sf_D'), ('E', 'E · thoroughfare', 'inline_sf_E')]
 thin = Side(style='thin', color='D0CCC4')
 B = Border(bottom=thin)
 
@@ -105,9 +107,9 @@ def build():
     ws.freeze_panes = 'C3'
     R = lambda k: ref[k]
 
-    # ---------- the build-to-suit budget for the H-E-B tract (Option A) ----------
-    b = wb.create_sheet('Budget A')
-    b.append(['Option A · H-E-B tract budget (everything drawn on the H-E-B tract; planning estimates)'])
+    # ---------- the build-to-suit budget for the H-E-B tract (the same in every option) ----------
+    b = wb.create_sheet('H-E-B Budget')
+    b.append(['H-E-B tract budget, every option (store, parking, curbside, truck court, fuel, car wash; planning estimates)'])
     b.append(['Line', 'Quantity', 'Unit', 'Rate', 'Cost', 'Note'])
     lines = [
         ('Land: H-E-B tract', f'={R("heb_ac")}', 'ac', f'={R("land_heb_psf")}*43560', 'Tract at the sale price (its value whoever builds)'),
@@ -153,63 +155,59 @@ def build():
         for c in range(1, 7): b.cell(r, c).fill = PatternFill('solid', fgColor=INK)
         b.cell(r, 5).number_format = '$#,##0'
     style_head(b, 2); widths(b, [46, 14, 7, 14, 16, 40])
-    BA = lambda k: f"'Budget A'!$E${tot[k]}"
+    BA = lambda k: f"'H-E-B Budget'!$E${tot[k]}"
 
     # ---------- returns ----------
     s = wb.create_sheet('Returns')
-    s.append(['Returns by option and deal structure (base case; planning estimates, not an appraisal)'])
-    s.append(['', 'Option A', 'Option B', 'Option C', 'How it is worked out'])
-    rows = []
+    s.append(['Returns by option and deal structure (base case; planning estimates, not an appraisal). No pad sites in any option.'])
+    s.append([''] + [o[1] for o in OPTS] + ['How it is worked out'])
+    cols = 'BCDE'
 
-    def row(label, a, bb, c, how, fmt='$#,##0', bold=False):
-        s.append([label, a, bb, c, how]); r = s.max_row
-        for col in (2, 3, 4): s.cell(r, col).number_format = fmt
+    def row(label, fs, how, fmt='$#,##0', bold=False):
+        s.append([label] + list(fs) + [how]); r = s.max_row
+        for col in range(2, 6): s.cell(r, col).number_format = fmt
         if bold:
-            for col in range(1, 5): s.cell(r, col).font = Font(bold=True)
-        rows.append(r); return r
+            for col in range(1, 6): s.cell(r, col).font = Font(bold=True)
+        return r
+    same = lambda f: [f] * 4
 
     sec(s, '1 · SELL THE H-E-B TRACT TO H-E-B (H-E-B builds its own store, fuel and car wash; the common structure)')
-    r_land = row('Land sale: H-E-B tract', f'={R("heb_ac")}*43560*{R("land_heb_psf")}', '=B{0}', '=B{0}', 'acres x $/sf', bold=True)
-    for col in 'CD': s[f'{col}{r_land}'] = f'=B{r_land}'
-    r_basis = row('Less: raw value of that land today', f'=-{R("heb_ac")}*43560*{R("land_raw_psf")}', None, None, 'what the tract is worth without H-E-B')
-    for col in 'CD': s[f'{col}{r_basis}'] = f'=B{r_basis}'
-    r_gain = row('Premium the H-E-B sale earns on the tract', f'=B{r_land}+B{r_basis}', None, None, '', bold=True)
-    for col in 'CD': s[f'{col}{r_gain}'] = f'={col}{r_land}+{col}{r_basis}'
+    r_land = row('Land sale: H-E-B tract', same(f'={R("heb_ac")}*43560*{R("land_heb_psf")}'), 'acres x $/sf', bold=True)
+    r_basis = row('Less: raw value of that land today', same(f'=-{R("heb_ac")}*43560*{R("land_raw_psf")}'), 'what the tract is worth without H-E-B')
+    r_gain = row('Premium the H-E-B sale earns on the tract', [f'={c}{r_land}+{c}{r_basis}' for c in cols], '', bold=True)
 
     sec(s, '2 · BUILD-TO-SUIT, LEASE TO H-E-B, SELL THE LEASED STORE')
-    r_cost = row('Total project cost (Budget A)', f'={BA("total")}', None, None, 'land at sale value + hard + soft + contingency + interest + fee')
-    r_rent = row('Annual rent (NNN)', f'=B{r_cost}*{R("rent_const")}', None, None, 'cost x rent constant')
-    r_val = row('Value at the H-E-B cap rate', f'=B{r_rent}/{R("cap_heb")}', None, None, 'rent / cap')
-    r_prof = row('Developer profit after sale costs', f'=B{r_val}*(1-{R("sale_cost")})-B{r_cost}', None, None, '', bold=True)
-    row('Margin on cost', f'=B{r_prof}/B{r_cost}', None, None, '', fmt='0.0%')
-    row('Yield on cost', f'=B{r_rent}/B{r_cost}', None, None, 'equals the rent constant', fmt='0.00%')
-    for col in 'CD':
-        for r in (r_cost, r_rent, r_val, r_prof): s[f'{col}{r}'] = f'=B{r}'
-        s[f'{col}{r_prof + 1}'] = f'=B{r_prof + 1}'; s[f'{col}{r_prof + 2}'] = f'=B{r_prof + 2}'
+    r_cost = row('Total project cost (H-E-B Budget)', same(f'={BA("total")}'), 'land at sale value + hard + soft + contingency + interest + fee')
+    r_rent = row('Annual rent (NNN)', [f'={c}{r_cost}*{R("rent_const")}' for c in cols], 'cost x rent constant')
+    r_val = row('Value at the H-E-B cap rate', [f'={c}{r_rent}/{R("cap_heb")}' for c in cols], 'rent / cap')
+    r_prof = row('Developer profit after sale costs', [f'={c}{r_val}*(1-{R("sale_cost")})-{c}{r_cost}' for c in cols], '', bold=True)
+    row('Margin on cost', [f'={c}{r_prof}/{c}{r_cost}' for c in cols], '', fmt='0.0%')
+    row('Yield on cost', [f'={c}{r_rent}/{c}{r_cost}' for c in cols], 'equals the rent constant', fmt='0.00%')
 
-    sec(s, '3 · PADS (B, C) AND INLINE SHOPS (C), on top of either H-E-B structure')
-    r_pad = row('Pad sales', 0, f'={R("pad_ac")}*43560*({R("pad_psf")}-{R("pad_work_psf")}-{R("land_raw_psf")})', '=C{0}', 'pad price less pad site work and raw land, net')
-    s[f'D{r_pad}'] = f'=C{r_pad}'
-    r_ic = row('Inline shops: cost', 0, 0, f'={R("inline_sf")}*{R("inline_cost_psf")}+{R("inline_land_ac")}*43560*{R("land_raw_psf")}', 'shell + TI + parking + land at raw value')
-    r_noi = row('Inline shops: NOI', 0, 0, f'={R("inline_sf")}*{R("inline_rent")}*(1-{R("inline_vac")})*(1-{R("inline_opex")})', 'rent x occupancy, less unrecovered expenses')
-    r_iv = row('Inline shops: value', 0, 0, f'=D{r_noi}/{R("cap_inline")}', 'NOI / cap')
-    r_ip = row('Inline shops: profit', 0, 0, f'=D{r_iv}*(1-{R("sale_cost")})-D{r_ic}', '', bold=True)
-    row('Inline shops: yield on cost', None, None, f'=D{r_noi}/D{r_ic}', '', fmt='0.00%')
+    sec(s, '3 · INLINE SHOPS ATTACHED TO THE STORE (C, D, E), on top of either H-E-B structure')
+    sfs = [f'{R(o[2])}' if o[2] else '0' for o in OPTS]
+    r_isf = row('Inline shops, sf', [f'={x}' for x in sfs], 'from the plans', fmt='#,##0')
+    r_iac = row('Inline shops land, ac', [f'={c}{r_isf}/1000*{R("inline_ac_ksf")}' for c in cols], 'sf / 1,000 x ac per 1,000 sf', fmt='#,##0.00')
+    r_ic = row('Inline shops: cost', [f'={c}{r_isf}*{R("inline_cost_psf")}+{c}{r_iac}*43560*{R("land_raw_psf")}' for c in cols], 'shell + TI + parking + land at raw value')
+    r_noi = row('Inline shops: NOI', [f'={c}{r_isf}*{R("inline_rent")}*(1-{R("inline_vac")})*(1-{R("inline_opex")})' for c in cols], 'rent x occupancy, less unrecovered expenses')
+    r_iv = row('Inline shops: value', [f'={c}{r_noi}/{R("cap_inline")}' for c in cols], 'NOI / cap')
+    r_ip = row('Inline shops: profit', [f'={c}{r_iv}*(1-{R("sale_cost")})-{c}{r_ic}' for c in cols], '', bold=True)
+    row('Inline shops: yield on cost', [f'=IF({c}{r_ic}>0,{c}{r_noi}/{c}{r_ic},"-")' for c in cols], '', fmt='0.00%')
 
     sec(s, '4 · THE HELD LAND (what H-E-B does for the rest of the 85 acres; speculative)')
     held = f'({R("site_ac")}-{R("heb_ac")}-{R("pond_ac")})'
-    r_held = row('Held acres (not H-E-B tract, not the pond)', f'={held}', f'={held}-{R("pad_ac")}', f'={held}-{R("pad_ac")}-{R("inline_land_ac")}', '', fmt='#,##0.0')
-    r_up = row('Uplift on held land once H-E-B is open', f'=B{r_held}*43560*({R("land_anchor_psf")}-{R("land_raw_psf")})', f'=C{r_held}*43560*({R("land_anchor_psf")}-{R("land_raw_psf")})', f'=D{r_held}*43560*({R("land_anchor_psf")}-{R("land_raw_psf")})', 'acres x ($/sf after - $/sf today); not appraised')
+    r_held = row('Held acres (not the H-E-B tract, the shops or the pond)', [f'={held}-{c}{r_iac}' for c in cols[:3]] + [f'={held}-{cols[3]}{r_iac}-3.8'], 'E also less ~3.8 ac of road right of way', fmt='#,##0.0')
+    r_up = row('Uplift on held land once H-E-B is open', [f'={c}{r_held}*43560*({R("land_anchor_psf")}-{R("land_raw_psf")})' for c in cols], 'acres x ($/sf after - $/sf today); not appraised')
 
     sec(s, 'SUMMARY')
-    row('Land-sale structure: tract premium + pads + inline profit', f'=B{r_gain}', f'=C{r_gain}+C{r_pad}', f'=D{r_gain}+D{r_pad}+D{r_ip}', '', bold=True)
-    row('Build-to-suit structure: BTS profit + pads + inline profit', f'=B{r_prof}', f'=C{r_prof}+C{r_pad}', f'=D{r_prof}+D{r_pad}+D{r_ip}', '', bold=True)
-    row('Either, plus the held-land uplift (speculative)', f'=B{r_up}', f'=C{r_up}', f'=D{r_up}', 'add to either line above')
-    style_head(s, 2); widths(s, [58, 16, 16, 16, 60])
+    row('Land-sale structure: tract premium + inline profit', [f'={c}{r_gain}+{c}{r_ip}' for c in cols], '', bold=True)
+    row('Build-to-suit structure: BTS profit + inline profit', [f'={c}{r_prof}+{c}{r_ip}' for c in cols], '', bold=True)
+    row('Either, plus the held-land uplift (speculative)', [f'={c}{r_up}' for c in cols], 'add to either line above')
+    style_head(s, 2); widths(s, [58, 18, 18, 18, 18, 60])
 
     # ---------- sensitivity: build-to-suit profit by rent constant and cap rate ----------
     t = wb.create_sheet('Sensitivity')
-    t.append(['Build-to-suit profit (Option A) by rent constant (down) and H-E-B cap rate (across)'])
+    t.append(['Build-to-suit profit on the H-E-B (every option) by rent constant (down) and H-E-B cap rate (across)'])
     caps = [0.0525, 0.055, 0.0575, 0.06, 0.0625, 0.065]
     rents = [0.0675, 0.07, 0.0725, 0.075, 0.0775, 0.08]
     t.append(['Rent constant \\ cap'] + caps)
@@ -218,7 +216,7 @@ def build():
         t.cell(r, 1).number_format = '0.00%'
         for j, cp in enumerate(caps):
             c = t.cell(r, j + 2)
-            c.value = f"='Budget A'!$E${tot['total']}*$A{r}/{get_column_letter(j + 2)}$2*(1-{R('sale_cost')})-'Budget A'!$E${tot['total']}"
+            c.value = f"='H-E-B Budget'!$E${tot['total']}*$A{r}/{get_column_letter(j + 2)}$2*(1-{R('sale_cost')})-'H-E-B Budget'!$E${tot['total']}"
             c.number_format = '$#,##0,,"M";[Red]-$#,##0,,"M"'
     for j in range(len(caps)): t.cell(2, j + 2).number_format = '0.00%'
     t.append([])
@@ -233,23 +231,25 @@ def build():
     # ---------- the program, from the plans ----------
     p = wb.create_sheet('Program')
     p.append(['What each option draws (measured from the site plans)'])
-    p.append(['', 'Option A', 'Option B', 'Option C', 'Option D (thoroughfare)'])
+    p.append([''] + [o[1] for o in OPTS])
     for row_ in [
-        ('Live plan id (REI)', 'Seuf71wQaCUE', 'mnIMgyb9busA', 'r8ujr9pgAdAN', 'Mn-_i9yoxhwc'),
+        ('Project option id (REI)', 'mx3r0cfnpiivp', 'mx3r0dcxqts5z', 'mx3r0e6ef48uy', 'mx3r0f5px8kae'),
+        ('Live plan id (REI)', 'mfXPKAFjB5K7', 'UTSqZzDM0jg7', 'H0oDhQ417IjP', '74yeNHTrF6Ii'),
         ('H-E-B store, sf', 105000, 105000, 105000, 105000),
+        ('Inline shops attached to the store, sf', 0, 19980, 39930, 8010),
+        ('Pad sites', 'none', 'none', 'none', 'none'),
         ('H-E-B Fuel: pumps / store sf', '9 MPDs · 3,000 sf', '9 MPDs · 3,000 sf', '9 MPDs · 3,000 sf', '9 MPDs · 3,000 sf'),
         ('H-E-B Car Wash (express tunnel)', '110 ft', '110 ft', '110 ft', '110 ft'),
-        ('Curbside pickup stalls (covered)', 40, 40, 40, 40),
-        ('Pads', '2 future pad areas', '2 QSR drive-thru, sit-down restaurant, bank', 'same as B', 'corner pad at the new road, FM 362 pads, wedge pads (future)'),
-        ('Inline shops, sf', 0, 0, 43200, 0),
-        ('Floor area, sf', 110420, 127770, 170970, 110420),
-        ('Parking drawn / required (Waller guardrails)', '589 / 454', '646 / 611', '844 / 793', '593 / 454 (519 at 60°)'),
+        ('Curbside pickup stalls (covered)', 32, 32, 32, 32),
+        ('FM 362 driveways (incl. H-E-B Fuel)', 4, 3, 3, 2),
+        ('Floor area, sf', 110420, 130400, 150350, 118430),
+        ('Parking drawn / required (Waller guardrails)', '569 / 454', '664 / 538', '699 / 622', '503 / 488'),
         ('Detention pond, ac', 7.24, 7.24, 7.24, 8.23),
         ('Quality check (live)', 'READY WITH NOTES', 'READY WITH NOTES', 'READY WITH NOTES', 'READY WITH NOTES'),
         ('Proposed thoroughfare ROW on the site', '-', '-', '-', 'about 3.8 ac (100 ft x ~1,650 ft), proposed, by others'),
     ]:
         p.append(list(row_))
-    style_head(p, 2); widths(p, [44, 26, 40, 26, 44])
+    style_head(p, 2); widths(p, [44, 22, 22, 22, 44])
 
     n = wb.create_sheet('Notes')
     for line in [
@@ -259,7 +259,7 @@ def build():
         'Biggest unknowns: water / sewer service (no MUD or CCN found on the site), FM 362 access and turn lanes (TxDOT), detention outfall, the H-E-B tract price.',
         'Trade area: about 29,200 people and $45M a year of grocery spending within 5 miles, 52,800 people and $89M within 10 (ACS 2020-2024, BLS CE model), growing 29-52% since 2020.',
         'A 105,000 sf H-E-B usually needs a larger trade area than that today: the store is a bet on the growth, which H-E-B itself would underwrite.',
-        'Option D: the H-E-B tract budget (Budget A) applies to it as well: the same store, fuel, car wash and about the same paving. The proposed thoroughfare takes about 3.8 ac of right of way (assumed dedicated and built by others) and gives the land north of it a second frontage; not priced here.',
+        'No pad sites: the restaurant and bank pads were taken out of the layouts on review (Nov 30, 2026); their land is held with the rest of the site. Option E: the H-E-B tract budget applies to it as well: the same store, fuel, car wash and about the same paving. The proposed thoroughfare takes about 3.8 ac of right of way (assumed dedicated and built by others) and gives the land north of it a second frontage; not priced here.',
         'A 100 ft major pipeline is labeled on the 61 + 25 acre plan: its exact line is not confirmed for these layouts; a survey or the pipeline company\'s easement drawing is needed before any option is relied on.',
         'Reference stores: Fairfield (28550 US-290), Bridgeland (20017 Bridgeland Creek Pkwy, 128,000 sf), Market at Tuckerton (9722 Fry Rd), Cypress Market (24224 Northwest Fwy), Grant and Spring Cypress (14100 Spring Cypress Rd, ~90,000 sf): grocery tracts 14.25-15.87 ac.',
     ]:
@@ -298,20 +298,21 @@ def base_numbers():
     total = land + hard + soft + cont + intr + fee
     rent = total * v['rent_const']; value = rent / v['cap_heb']; bts = value * (1 - v['sale_cost']) - total
     premium = v['heb_ac'] * sf_ac * (v['land_heb_psf'] - v['land_raw_psf'])
-    pads = v['pad_ac'] * sf_ac * (v['pad_psf'] - v['pad_work_psf'] - v['land_raw_psf'])
-    icost = v['inline_sf'] * v['inline_cost_psf'] + v['inline_land_ac'] * sf_ac * v['land_raw_psf']
-    inoi = v['inline_sf'] * v['inline_rent'] * (1 - v['inline_vac']) * (1 - v['inline_opex']); iprof = inoi / v['cap_inline'] * (1 - v['sale_cost']) - icost
     held = v['site_ac'] - v['heb_ac'] - v['pond_ac']
     up = lambda ac: ac * sf_ac * (v['land_anchor_psf'] - v['land_raw_psf'])
     r = lambda x: round(x)
-    return {'budget_A': {'land': r(land), 'hard': r(hard), 'soft': r(soft), 'contingency': r(cont), 'interest': r(intr), 'fee': r(fee), 'total': r(total), 'per_store_sf': r(total / v['store_sf'])},
+    inline, summary, uplift = {}, {'land_sale': {}, 'build_to_suit': {}}, {}
+    for o, _, key in OPTS:
+        isf = v[key] if key else 0; iac = isf / 1000 * v['inline_ac_ksf']
+        icost = isf * v['inline_cost_psf'] + iac * sf_ac * v['land_raw_psf']
+        inoi = isf * v['inline_rent'] * (1 - v['inline_vac']) * (1 - v['inline_opex']); iprof = inoi / v['cap_inline'] * (1 - v['sale_cost']) - icost
+        if isf: inline[o] = {'sf': isf, 'acres': round(iac, 2), 'cost': r(icost), 'noi': r(inoi), 'profit': r(iprof), 'yield': round(inoi / icost, 4)}
+        uplift[o] = r(up(held - iac - (3.8 if o == 'E' else 0)))
+        summary['land_sale'][o] = r(premium + iprof); summary['build_to_suit'][o] = r(bts + iprof)
+    return {'heb_budget': {'land': r(land), 'hard': r(hard), 'soft': r(soft), 'contingency': r(cont), 'interest': r(intr), 'fee': r(fee), 'total': r(total), 'per_store_sf': r(total / v['store_sf'])},
             'land_sale': {'price': r(v['heb_ac'] * sf_ac * v['land_heb_psf']), 'premium_over_raw': r(premium)},
             'build_to_suit': {'rent': r(rent), 'value': r(value), 'profit': r(bts), 'margin': round(bts / total, 4)},
-            'pads_net_B_C': r(pads), 'inline_C': {'cost': r(icost), 'noi': r(inoi), 'profit': r(iprof), 'yield': round(inoi / icost, 4)},
-            'held_land_uplift': {'A': r(up(held)), 'B': r(up(held - v['pad_ac'])), 'C': r(up(held - v['pad_ac'] - v['inline_land_ac']))},
-            'summary': {'land_sale': {'A': r(premium), 'B': r(premium + pads), 'C': r(premium + pads + iprof)},
-                        'build_to_suit': {'A': r(bts), 'B': r(bts + pads), 'C': r(bts + pads + iprof)}}}
-
+            'pads': 'none', 'inline': inline, 'held_land_uplift': uplift, 'summary': summary}
 
 if __name__ == '__main__':
     build()
