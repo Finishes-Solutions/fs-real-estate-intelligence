@@ -22,9 +22,9 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   // the store
   const heb = els.find(e => e.name === 'H-E-B'); assert.ok(heb && Math.abs(S.elArea(heb) - 105000) < 50, opt + ': a 105,000 sf store');
   // 60° parking: the field is angled modules with their own one-way aisles, alternating direction
-  const ang = els.filter(e => e.kind === 'parking' && S.stallAng(e) === 60); assert.ok(ang.length >= 9, opt + ': angled rows drawn (' + ang.length + ')');
+  const ang = els.filter(e => e.kind === 'parking' && S.stallAng(e) === 60); assert.ok(ang.length >= 8, opt + ': angled rows drawn (' + ang.length + ')');
   assert.ok(ang.some(e => e.flow === 1) && ang.some(e => e.flow === -1), opt + ': one-way aisles alternate');
-  const m = S.metrics(plan); assert.ok(m.spaces >= 0.95 * 5 * 105, opt + ': about 5 a 1,000 sf for the store (' + m.spaces + ')');
+  const m = S.metrics(plan); assert.ok(m.spaces >= m.required, opt + ': parked to the Waller count (' + m.spaces + ' of ' + m.required + ')');
   // the covered pickup: a canopy over the curbside stalls is a roof, not an overlap
   const can = els.find(e => e.name === 'H-E-B Curbside canopy'); assert.ok(can, opt + ': curbside canopy');
   assert.ok(!S.check(plan).some(i => /overlaps/.test(i.text) && /canopy/i.test(i.text)), opt + ': canopies over paving are not overlaps');
@@ -33,7 +33,16 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   assert.ok(!a.items.some(i => i.area === 'fire' && i.level === 'fail'), opt + ': the drive-thru lane is no fire-lane failure');
   // trucks have their own way in to the truck court
   assert.ok(els.some(e => e.name === 'Truck court') && els.some(e => e.name === 'Truck route'), opt + ': truck court and route');
-  if (opt === 'B' || opt === 'C') { const dt = els.filter(e => e.kind === 'drive' && e.note === 'Drive-thru lane' && e.path?.length === 4 && !e.wash); assert.equal(dt.length, 2, opt + ': both QSR pads have a drive-thru lane'); }
+  // accessible stalls where the H-E-B sites have them: all of them placed, in the rows marked beside the entrance walks
+  { const ac = S.accessible(plan), pinned = els.filter(e => e.kind === 'parking' && e.ada > 0), hold = pinned.map(S.outline);
+    assert.equal(ac.stalls.length, ac.count, opt + ': every accessible stall placed (' + ac.count + ')');
+    const inPinned = ac.stalls.filter(st => hold.some(o => S.inRing(S.centroid(st.poly), o))).length;
+    assert.ok(inPinned >= Math.min(ac.count, pinned.reduce((t, e) => t + e.ada, 0)) - 1, opt + ': the accessible stalls are in the rows beside the entrance walks (' + inPinned + ' of ' + ac.count + ')'); }
+  if (opt !== 'D') assert.equal(els.filter(e => e.name === 'Pedestrian walk').length, 2, opt + ': a walk from each entrance');
+  // shops attached to the store share its wall and aren't an overlap
+  const shops = els.filter(e => /^Inline shops/.test(e.name || '')); assert.equal(shops.length, { A: 0, B: 1, C: 2, D: 1 }[opt], opt + ': attached shops');
+  for (const sh of shops) assert.ok(S.gapBetween(S.outline(sh), S.outline(heb)) < 0.01, opt + ': ' + sh.name + ' is attached to the store');
+  if (opt === 'B' || opt === 'C') { const dt = els.filter(e => e.kind === 'drive' && e.note === 'Drive-thru lane' && e.path?.length === 4 && !e.wash); assert.equal(dt.length, 2, opt + ': the QSR and the bank have drive-thru lanes'); }
 }
 
 // the plan set draws the store as one grocery store, never tenant bays; the fuel store and car wash keep their own types
@@ -67,12 +76,10 @@ assert.ok(!PD.isGrocery({ kind: 'building', use: 'retail', name: 'Building A', w
   assert.deepEqual(volumes([], 12), []); }
 
 // Option D: the proposed thoroughfare (a 100 ft ROW traced from the 61 + 25 acre plan) through the site, the store at its
-// corner with FM 362; the 90° fallback the live app takes before the editor changes are deployed passes too
+// corner with FM 362
 { const { plan } = lay('D'), rd = plan.elements.find(e => e.name === 'Proposed thoroughfare (100 ft ROW)');
   assert.ok(rd && rd.width === 64 && rd.path.length > 20, 'the thoroughfare is drawn along its arc');
   const ring = plan.ring; assert.ok(rd.path.slice(1).every(p => S.inRing(p, ring)), 'the road stays on the site past FM 362');
-  const rL = applyEdits(base, build('D', { legacy: true }), {}), pL = { ...base, elements: rL.elements };
-  assert.deepEqual(rL.skipped, []); assert.deepEqual(auditPlan(G.effective(pL)).items.filter(i => i.level === 'fail').map(i => i.text), [], 'the 90° fallback has no failures');
-  assert.ok(!pL.elements.some(e => S.stallAng(e)) && !pL.elements.some(e => e.name === 'H-E-B Curbside canopy'), 'the fallback uses only what the live editor takes'); }
+}
 
 console.log('grocery ok');

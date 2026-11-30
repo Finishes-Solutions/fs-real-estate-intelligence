@@ -20,6 +20,25 @@ Also from H-E-B's newsroom: Jordan Ranch (Katy) 116,000 sf with a 37-stall curbs
 (Cypress) 100,000 sf on a 15-acre site with fuel and car wash; El Dorado (Webster) 107,000 sf with fuel and a pharmacy
 drive-thru.
 
+## Real H-E-B site plans (approved sets, received Nov 30, 2026)
+
+- **McKinney Falls** (7016 E William Cannon Dr, Austin; Kimley-Horn, SPC-2025-0179C, sheet 13 of 63): 106,000 GSF store on
+  a 16.17 ac lot with outparcel lots of 0.65-1.78 ac along both streets and a 1.58 ac fuel lot (16 MPD) at the corner.
+  60° stalls 9 x 19 ft in double rows run straight out from the storefront, 18 ft one-way aisles, rounded planted end
+  islands (R10'), 30 ft two-way fire lanes along the storefront and across both ends of the rows, two 10 ft walks from the
+  entrances out through the field with the accessible stalls (and 5 ft access aisles) at their store end, a ~25 ft walk and
+  overhang along the storefront, 90° rows with wheel stops at the store's north end, the dock and two off-street loading
+  spaces at the rear, employee 90° rows along the back line, the private detention pond behind, 40 ft driveway throats
+  with R25'-R30' returns, a 300 ft store radius marked.
+- **Congress Ave / Slaughter** (8700 S IH-35 SB, Austin; Stantec, SP-2019-0302C): the H-E-B on its own 17.21 ac permit, the
+  H-E-B Fuel station and car wash on a separate 1.94 ac lot at the corner; angled rows in front of the store.
+- **Life safety sheet, PR 25-159366**: a 115,242 sf H-E-B: mercantile 81,769 sf, storage 21,523, commercial kitchen 5,490,
+  business 4,893, assembly 1,567.
+
+The H-E-B OFFER options (`projects/heb-waller`) follow these: rows 364 ft long, modules of 57 ft (the engine's 60° row:
+9 x 20 ft stalls, 17 ft aisle; the McKinney set uses 9 x 19 and 18), walks aligned to the two vestibules, the accessible
+stalls pinned to the modules beside them.
+
 ## What the app does with it
 
 - **Building type `grocery`** (`lib/btypes.mjs`): 105,000 sf, about 250 ft deep, 24 ft floor to roof, 5 spaces a 1,000 sf
@@ -32,7 +51,8 @@ drive-thru.
   back, prep rooms, walk-in coolers and freezers, receiving with three dock doors (back left), offices, break room.
   Occupancy M, sprinklered. Before Nov 30 a 105,000 sf "retail" building was drawn as 12 tenant bays.
 - **The typed editor** (`lib/siteedit.mjs`, `plan_edit`): angled parking (`angle` 60 / 45, `flow`), drive-thru lanes
-  (`lane: 'drive-thru'`), and canopies over drives and stalls are not overlaps (`lib/siteplan.mjs` check).
+  (`lane: 'drive-thru'`), rows that hold the accessible stalls (`ada`: `lib/siteplan.mjs` accessible fills them first, at
+  their end nearest a building); canopies over drives and stalls, and buildings sharing a wall, are not overlaps.
 
 ## Still missing
 
