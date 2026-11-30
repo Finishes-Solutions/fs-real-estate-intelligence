@@ -3,6 +3,16 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-11-30
+
+### 12:40 PM CT: Grocery stores drawn as one store, H-E-B site plans, angled parking and drive-thru lanes for agents (`matthew/magical-albattani-zexrfq`, 9f42bd6, f1ac64b)
+- **Grocery stores are their own building type:** name a grocer (H-E-B, Kroger, a supermarket) or say "grocery store" and the building is one store of about 105,000 sf, parked at about 5 a 1,000 sf, sized from five recent H-E-B stores near Hockley.
+- **Plan sets draw a grocery store, not 12 shops:** before, a 105,000 sf store came out of the plan set as twelve 35-ft tenant bays with twelve storefronts. Now the floor plan has the vestibules and checkouts, customer service, curbside pickup staging, the pharmacy with its drive-thru window, produce, the grocery aisles, the meat, deli, bakery and dairy counters, prep kitchens, walk-in coolers and freezers, offices and receiving with three dock doors; the elevations, structure, mechanical, plumbing, electrical and fire sheets follow it.
+- **Agents can draw angled parking, drive-thru lanes and pickup canopies:** when building or tracing a plan, an agent can now lay 60° or 45° parking on one-way aisles, mark a drive as a drive-thru lane (a pharmacy, a restaurant pad, a bank) and put a canopy over pickup stalls. A canopy over paving (pickup stalls, a fuel station's pump lanes) is no longer flagged as a clash.
+- **Big plan sets come in volumes:** a full set for a large store could fail at the very end because the file was over the 20 MB storage limit (it did today for the H-E-B, 66 sheets). Such a set now comes as numbered volumes in sheet order, each with its own download link.
+- **The H-E-B OFFER on FM 362 (Waller):** four live options on the 86-acre tract (H-E-B alone; with outparcels; with outparcels and inline shops; with the proposed 100 ft thoroughfare through the site), a pricing and pro forma workbook, and a store-sheet preview, in the project folder.
+- Checked on the real 86-acre tract: all four options pass the quality check with no failures in the live app; 12 sheets of the grocery store drawn and looked at; the full test suite.
+
 ## 2026-11-17
 
 ### 1:25 PM CT: Site reports for several parcels at once (`matthew/vigilant-gates-jr09wi`, 4f38237, d43325d)
