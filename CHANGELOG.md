@@ -5,7 +5,7 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
-### 5:41 PM CT: H-E-B OFFER pro forma without pads (`matthew/magical-albattani-zexrfq`, COMMIT)
+### 5:41 PM CT: H-E-B OFFER pro forma without pads (`matthew/magical-albattani-zexrfq`, 4f8445a)
 - **No pads:** the pricing workbook no longer counts pad sales; their land is held with the rest of the site.
 - **Options as in the project:** returns now run for options B-E as they are drawn (H-E-B alone; 19,980 sf, 39,930 sf and 8,010 sf of shops attached to the store), replacing the earlier A-C columns and the 43,200 sf shop building from the first layouts; the program sheet carries the current plan ids, parking counts and curbside stalls.
 - **Results (base case):** land sale with shops $2.9M / $4.2M / $5.5M / $3.4M; build-to-suit with shops $15.7M / $16.9M / $18.2M / $16.2M for B / C / D / E.
