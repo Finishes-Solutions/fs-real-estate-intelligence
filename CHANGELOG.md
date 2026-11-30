@@ -5,6 +5,12 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
+### 2:46 PM CT: H-E-B options laid out like the real H-E-B site plans; accessible stalls by row; shops attached to a store (`matthew/magical-albattani-zexrfq`, c3f9224)
+- **H-E-B OFFER options rebuilt from the real H-E-B plan sets:** laid out after the approved McKinney Falls and Congress Ave (Austin) site plans: 60° parking in double rows run straight out from the storefront on one-way aisles, a walk from each entrance out through the field, planted islands at every row end, 30 ft fire lanes along the storefront, the dock and truck court behind, H-E-B Fuel and the car wash on the corner. Saved to the H-E-B OFFER project as four options.
+- **Accessible parking where real stores put it:** the accessible stalls now sit at the store end of the rows beside each entrance walk, both sides, square to the aisle with their access aisles. Before, they went to whichever row was nearest any building (the pickup stalls or the fuel station). Agents can mark which rows hold them.
+- **Shops attached to the store:** inline shops built against the grocery's end wall (one end in B and D, both in C) are no longer flagged as overlapping it.
+- Checked: all four options pass the quality check with no failures and every accessible stall placed; the full test suite.
+
 ### 1:03 PM CT: Multi-parcel reports: proper names, no stray commas, whole-site acreage (`matthew/vigilant-gates-jr09wi`, a0bd5e7)
 Fixes from a real four-parcel export on the Waller / Harris county line.
 - **No more "4 parcels at" or ", TX 77484":** some county records have no street for raw land, only a state and ZIP, and the app was showing that as the address and building the report's title from it. A record with no street now shows a dash, the address is no longer repeated ("FM 362, TX 77484, TX, 77484"), and a report on several parcels is named from the first parcel that has a street (**4 parcels at FM 362**), else by their one owner or their city.
