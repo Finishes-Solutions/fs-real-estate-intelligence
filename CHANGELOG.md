@@ -5,6 +5,13 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
+### 4:11 PM CT: H-E-B OFFER options redrawn after review (`matthew/magical-albattani-zexrfq`, 30fa306)
+- **No pads:** the restaurant and bank pad buildings, their parking and drive-thrus are gone from the two options with shops.
+- **No parking in odd spots:** the parking row squeezed between the front drive and FM 362 is gone from every option; the fields are sized to what each option needs (about 12-25% over the count instead of up to 73%), with the store pulled up to the field so no empty strip is left along the road.
+- **Fuel driveway:** H-E-B Fuel has its own driveway off FM 362 again in every option (it was missing).
+- **Shops on both ends:** the curbside pickup canopy moved out of the parking field to the store's west side, behind the west shops.
+- **Thoroughfare option:** laid out again: the store faces the new road across its field, a perimeter drive along the road, curbside and the pharmacy lane on the store's south wall, trucks in off the new road to a court behind the store.
+
 ### 3:50 PM CT: Project options updated in place and named by what they are; H-E-B options finished (`matthew/magical-albattani-zexrfq`, d1c0320)
 - **Options updated in place:** an agent saving a corrected layout to a project can now give an option a new layout instead of adding another one; the option keeps its name and its previous layout is kept with it. It can also name and describe the option.
 - **Options named by what they are:** a project's options are labelled by their buildings ("Grocery store with fuel", "Grocery-anchored center"), not by what the first layout was asked for ("Gas station / c-store" before, on every H-E-B option).
