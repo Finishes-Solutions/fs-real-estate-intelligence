@@ -2,7 +2,7 @@
 // guards in build/tabs.mjs (non-JSON answers, mass detail failures) and build/guard.mjs (shrink safeguards).
 import assert from 'node:assert/strict';
 import { fetchRetry, HttpError, backoff, retryAfterMs, safeUrl, transientStatus } from '../build/util.mjs';
-import { parseSearch, details, DETAIL_RETRY, detailFailureLimit } from '../build/tabs.mjs';
+import { parseSearch, details, DETAIL_RETRY, detailFailureLimit, tdlrDown } from '../build/tabs.mjs';
 import { shrinkProblems, checkShrink } from '../build/guard.mjs';
 import { keyRefused } from '../build/geocode.mjs';
 
@@ -113,4 +113,15 @@ try {
   assert.throws(() => checkShrink(prev, got(8100, 0, 30), counties, {}), /refusing to overwrite the last good filings: Fort Bend: 0 filings vs 1300 last run \(set ALLOW_SHRINK=1 to force\)/);
   assert.deepEqual(checkShrink(prev, got(8100, 0, 30), counties, { ALLOW_SHRINK: '1' }), ['Fort Bend: 0 filings vs 1300 last run']);
   console.log('shrink guard tests passed');
+
+  // a TDLR outage is skipped (the night keeps the last good filings and refreshes everything else); our own bugs are not
+  assert.ok(tdlrDown(new HttpError('failed https://www.tdlr.texas.gov/TABS/Search/SearchProjects: 503', { url: 'https://www.tdlr.texas.gov/TABS/Search/SearchProjects', status: 503, retryable: true })), 'list 503s (Nov 29)');
+  assert.ok(tdlrDown(new HttpError('failed https://www.tdlr.texas.gov/TABS/Projects/X: timed out after 30000 ms', { url: 'https://www.tdlr.texas.gov/TABS/Projects/X' })), 'timeouts');
+  assert.ok(tdlrDown(new Error('TABS search (TABS list Harris) answered 200 with something other than JSON (maintenance page?): <html>')), 'a maintenance page');
+  assert.ok(tdlrDown(new Error('TABS detail pages: 40 of 40 failed (https://www.tdlr.texas.gov/TABS/Projects/); not publishing filings without their addresses')), 'mass detail failures');
+  assert.throws(() => checkShrink(prev, got(8100, 0, 30), counties, {}), e => tdlrDown(e), 'a collapsed list');
+  assert.ok(!tdlrDown(new TypeError("Cannot read properties of undefined (reading 'name')")), 'a bug of ours still fails the run');
+  assert.ok(!tdlrDown(new HttpError('failed https://api.maptiler.com/x: 503', { url: 'https://api.maptiler.com/x' })), 'another source down is not TDLR');
+  assert.ok(!tdlrDown(null));
+  console.log('TDLR outage tests passed');
 } finally { globalThis.fetch = realFetch; console.log = realLog; }
