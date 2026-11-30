@@ -5,7 +5,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { log, hash, readJSON, writeMap, writeRows, iso, fetchRetry } from './build/util.mjs';
-import { listCounty, details } from './build/tabs.mjs';
+import { listCounty, details, tdlrDown } from './build/tabs.mjs';
 import { geocodeRows, cleanStreet, parseCity } from './build/geocode.mjs';
 import { buildGeo, buildUsCounties } from './build/geometry.mjs';
 import { addTractRisk } from './build/tractrisk.mjs';
@@ -37,7 +37,7 @@ async function assemble() {
   await fs.mkdir('public/data', { recursive: true }); await fs.mkdir('public/lib', { recursive: true });
   for (const f of await fs.readdir('src')) await fs.copyFile('src/' + f, 'public/' + f);
   for (const f of ['geo.json', 'uscounties.json', 'filings.json', 'changes.json', 'market.json', 'area.json', 'markets.json']) { try { await fs.copyFile(D + f, 'public/data/' + f); } catch (e) { log('assemble: no', f); } }
-  for (const f of ['taxonomy.mjs', 'filter.mjs', 'changes.mjs', 'agent-tools.mjs', 'assist-logic.mjs', 'nasa.mjs', 'height.mjs', 'sectors.mjs', 'nearby.mjs', 'reports.mjs', 'demographics.mjs', 'marketcalc.mjs', 'marketstats.mjs', 'spending.mjs', 'nibrs.mjs', 'rulebook.mjs', 'voice-state.mjs', 'aircraft-shapes.mjs', 'aircraft-meshes.mjs', 'flightpath.mjs', 'geomatch.mjs', 'screen.mjs', 'markets.mjs', 'correlate.mjs', 'footprint.mjs', 'cardclick.mjs', 'places.mjs', 'env.mjs', 'siteplan.mjs', 'project.mjs', 'sitecompose.mjs', 'sitelayout.mjs', 'sitefoodtruck.mjs', 'sitefuel.mjs', 'sitestem.mjs', 'sitecommunity.mjs', 'siteparking.mjs', 'sitepad.mjs', 'sitecorner.mjs', 'sitepods.mjs', 'streetnet.mjs', 'rulesheet.mjs', 'streetedit.mjs', 'streetnames.mjs', 'customtypes.mjs', 'btypes.mjs', 'btsite.mjs', 'btlanes.mjs', 'proforma.mjs', 'guardrails.mjs', 'sitesheet.mjs', 'utilities.mjs', 'buildings.mjs', 'siteedit.mjs', 'editread.mjs', 'planview.mjs', 'planstages.mjs', 'planruns.mjs', 'planask.mjs', 'planbrief.mjs', 'sitefiles.mjs', 'aimodels.mjs', 'aiprices.mjs', 'planpick.mjs', 'planmap.mjs', 'sitetools.mjs', 'stalls.mjs', 'layeruse.mjs', 'http.mjs', 'urlstate.mjs', 'maptiler.mjs', 'render.mjs', 'titleblock.mjs', 'planset.mjs', 'plandesign.mjs', 'massing.mjs', 'bimplan.mjs', 'bim.mjs', 'sheetkit.mjs', 'terrain.mjs', 'sitetract.mjs', 'sitecenter.mjs', 'sitegen.mjs', 'sitegencom.mjs', 'sitering.mjs', 'siteparcels.mjs', 'projectstore.mjs', 'enginectx.mjs', 'sha256.mjs', 'layoutbrief.mjs', 'layoutintent.mjs', 'layoutcheck.mjs', 'layoutcaps.mjs', 'bldgtemplates.mjs', 'reftemplates.mjs', 'layoutrun.mjs', 'turning.mjs', 'hydrology.mjs', 'quicklayouts.mjs']) await fs.copyFile('lib/' + f, 'public/lib/' + f);
+  for (const f of ['taxonomy.mjs', 'filter.mjs', 'changes.mjs', 'agent-tools.mjs', 'assist-logic.mjs', 'nasa.mjs', 'height.mjs', 'sectors.mjs', 'nearby.mjs', 'reports.mjs', 'demographics.mjs', 'marketcalc.mjs', 'marketstats.mjs', 'spending.mjs', 'nibrs.mjs', 'rulebook.mjs', 'voice-state.mjs', 'aircraft-shapes.mjs', 'aircraft-meshes.mjs', 'flightpath.mjs', 'geomatch.mjs', 'screen.mjs', 'markets.mjs', 'correlate.mjs', 'footprint.mjs', 'cardclick.mjs', 'sitelabel.mjs', 'places.mjs', 'env.mjs', 'siteplan.mjs', 'project.mjs', 'sitecompose.mjs', 'sitelayout.mjs', 'sitefoodtruck.mjs', 'sitefuel.mjs', 'sitestem.mjs', 'sitecommunity.mjs', 'siteparking.mjs', 'sitepad.mjs', 'sitecorner.mjs', 'sitepods.mjs', 'streetnet.mjs', 'rulesheet.mjs', 'streetedit.mjs', 'streetnames.mjs', 'customtypes.mjs', 'btypes.mjs', 'btsite.mjs', 'btlanes.mjs', 'proforma.mjs', 'guardrails.mjs', 'sitesheet.mjs', 'utilities.mjs', 'buildings.mjs', 'siteedit.mjs', 'editread.mjs', 'planview.mjs', 'planstages.mjs', 'planruns.mjs', 'planask.mjs', 'planbrief.mjs', 'sitefiles.mjs', 'aimodels.mjs', 'aiprices.mjs', 'planpick.mjs', 'planmap.mjs', 'sitetools.mjs', 'stalls.mjs', 'layeruse.mjs', 'http.mjs', 'urlstate.mjs', 'maptiler.mjs', 'render.mjs', 'titleblock.mjs', 'planset.mjs', 'plandesign.mjs', 'massing.mjs', 'bimplan.mjs', 'bim.mjs', 'sheetkit.mjs', 'terrain.mjs', 'sitetract.mjs', 'sitecenter.mjs', 'sitegen.mjs', 'sitegencom.mjs', 'sitering.mjs', 'siteparcels.mjs', 'projectstore.mjs', 'enginectx.mjs', 'sha256.mjs', 'layoutbrief.mjs', 'layoutintent.mjs', 'layoutcheck.mjs', 'layoutcaps.mjs', 'bldgtemplates.mjs', 'reftemplates.mjs', 'layoutrun.mjs', 'turning.mjs', 'hydrology.mjs', 'quicklayouts.mjs']) await fs.copyFile('lib/' + f, 'public/lib/' + f);
   await fs.mkdir('public/lib/vendor', { recursive: true }); await fs.copyFile('lib/vendor/polyclip.mjs', 'public/lib/vendor/polyclip.mjs'); // the paving union (lib/siteplan.mjs)
   await fs.copyFile('node_modules/pdf-lib/dist/pdf-lib.esm.min.js', 'public/lib/vendor/pdf-lib.esm.min.js'); // plan sets: the pages put together in the browser (src/siteplan.js)
   await fs.mkdir('public/lib/reports', { recursive: true }); for (const f of await fs.readdir('lib/reports')) await fs.copyFile('lib/reports/' + f, 'public/lib/reports/' + f); // report builders shared with the MCP server
@@ -75,41 +75,51 @@ async function refresh() {
     try { await fs.writeFile(D + 'uscounties.json', JSON.stringify(await buildUsCounties(regions))); } catch (e) { log('us counties failed:', e.message); }
   }
 
-  // 1. TABS list
-  let rows = [];
-  for (const c of counties) { const r = await listCounty(c.name, c.tabsId, startD, endD); log(c.name, r.length); rows = rows.concat(r); }
-  const seen = new Set(); rows = rows.filter(r => !seen.has(r.ProjectNumber) && seen.add(r.ProjectNumber));
+  // 1-6. construction filings from TDLR TABS. The state's site goes down for hours at a time (503s, maintenance pages,
+  // a collapsed list): then the filings are left exactly as they were (last good data, no change-feed entry) and the
+  // rest of the refresh (markets, area context, spending, tract risk) still runs, instead of the whole night failing.
   const prevFile = await readJSON(D + 'filings.json', { filings: [] });
-  const prevHere = prevFile.filings.filter(f => counties.some(c => c.name === f.county));
-  // a collapsed list (in total or in any one county) is a failed source, not news: stop here and keep the last good data
-  for (const p of checkShrink(prevFile.filings, rows, counties)) log('shrink forced past:', p);
+  let rows = [], fresh = [], filings = prevFile.filings, feed = null, items = [], tabsCache = {}, aiCache = {}, geoCache = {}, tdlrSkipped = '';
+  try {
+    // 1. TABS list
+    for (const c of counties) { const r = await listCounty(c.name, c.tabsId, startD, endD); log(c.name, r.length); rows = rows.concat(r); }
+    const seen = new Set(); rows = rows.filter(r => !seen.has(r.ProjectNumber) && seen.add(r.ProjectNumber));
+    const prevHere = prevFile.filings.filter(f => counties.some(c => c.name === f.county));
+    // a collapsed list (in total or in any one county) is a failed source, not news: stop here and keep the last good data
+    for (const p of checkShrink(prevFile.filings, rows, counties)) log('shrink forced past:', p);
 
-  // 2. detail pages (cached)
-  const tabsCache = await readJSON(C + 'tabs.json', {});
-  await details(rows, tabsCache);
-  rows.forEach(r => { const pc = parseCity(r.cityLine || ''); r.city = pc.city; r.zip = pc.zip; r.st = cleanStreet(r.street || ''); });
+    // 2. detail pages (cached)
+    tabsCache = await readJSON(C + 'tabs.json', {});
+    await details(rows, tabsCache);
+    rows.forEach(r => { const pc = parseCity(r.cityLine || ''); r.city = pc.city; r.zip = pc.zip; r.st = cleanStreet(r.street || ''); });
 
-  // 3. geocoding (cached)
-  const geoCache = await readJSON(C + 'geocode.json', {});
-  const outlines = Object.fromEntries(geo.counties.map(c => [c.name, { type: 'MultiPolygon', coordinates: c.outline }]));
-  const loc = await geocodeRows(rows, geoCache, { key: KEY, bbox: regions.bbox, places: geo.places, check: countyCheck(outlines), budget: { nominatim: +(process.env.NOMINATIM_MAX || 2500) } });
+    // 3. geocoding (cached)
+    geoCache = await readJSON(C + 'geocode.json', {});
+    const outlines = Object.fromEntries(geo.counties.map(c => [c.name, { type: 'MultiPolygon', coordinates: c.outline }]));
+    const loc = await geocodeRows(rows, geoCache, { key: KEY, bbox: regions.bbox, places: geo.places, check: countyCheck(outlines), budget: { nominatim: +(process.env.NOMINATIM_MAX || 2500) } });
 
-  // 4. AI enrichment (cached)
-  const aiCache = await readJSON(C + 'ai.json', {});
-  try { await enrich(rows, aiCache); } catch (e) { log('enrich stopped:', e.message); }
+    // 4. AI enrichment (cached)
+    aiCache = await readJSON(C + 'ai.json', {});
+    try { await enrich(rows, aiCache); } catch (e) { log('enrich stopped:', e.message); }
 
-  // 5. compact filings
-  const cg = outlines;
-  const inBox = c => c && c[0] > regions.bbox[0] && c[0] < regions.bbox[2] && c[1] > regions.bbox[1] && c[1] < regions.bbox[3];
-  const fresh = rows.filter(r => inBox(loc[r.ProjectNumber]?.c)).map(r => toFiling(r, loc[r.ProjectNumber], aiFields(r, aiCache), cg[r._county]));
-  const other = prevFile.filings.filter(f => !counties.some(c => c.name === f.county));
-  const filings = fresh.concat(other).sort((a, b) => b.cost - a.cost);
-  log('mapped', fresh.length, 'of', rows.length, '| approx', fresh.filter(f => f.approx).length, '| enriched', fresh.filter(f => f.use).length);
+    // 5. compact filings
+    const cg = outlines;
+    const inBox = c => c && c[0] > regions.bbox[0] && c[0] < regions.bbox[2] && c[1] > regions.bbox[1] && c[1] < regions.bbox[3];
+    fresh = rows.filter(r => inBox(loc[r.ProjectNumber]?.c)).map(r => toFiling(r, loc[r.ProjectNumber], aiFields(r, aiCache), cg[r._county]));
+    const other = prevFile.filings.filter(f => !counties.some(c => c.name === f.county));
+    filings = fresh.concat(other).sort((a, b) => b.cost - a.cost);
+    log('mapped', fresh.length, 'of', rows.length, '| approx', fresh.filter(f => f.approx).length, '| enriched', fresh.filter(f => f.use).length);
 
-  // 6. change feed
-  const items = diff(prevHere, fresh);
-  const feed = appendRun(await readJSON(D + 'changes.json'), { built: now.toISOString(), items });
-  log('changes', items.length);
+    // 6. change feed
+    items = diff(prevHere, fresh);
+    feed = appendRun(await readJSON(D + 'changes.json'), { built: now.toISOString(), items });
+    log('changes', items.length);
+  } catch (e) {
+    if (!tdlrDown(e)) throw e;
+    tdlrSkipped = String(e.message || e).slice(0, 300);
+    log('TDLR TABS is down; filings skipped this run, last good data kept:', tdlrSkipped);
+    rows = []; fresh = []; filings = prevFile.filings; feed = null; items = [];
+  }
 
   // 7. market context (best effort)
   let market = null;
@@ -138,13 +148,15 @@ async function refresh() {
   if (market?.tracts?.length) { try { market = await addTractRisk(market, regions.bbox); } catch (e) { log('tract risk skipped:', e.message); } }
   if (market) await fs.writeFile(D + 'market.json', JSON.stringify(market));
 
-  // write data + caches (caches pruned to filings still in the window)
-  const live = new Set(rows.map(r => r.ProjectNumber)), liveAi = new Set(rows.map(aiKey));
-  for (const k of Object.keys(tabsCache)) if (!live.has(k) && !ONLY.length) delete tabsCache[k];
-  for (const k of Object.keys(aiCache)) if (!liveAi.has(k) && !ONLY.length) delete aiCache[k];
-  await writeMap(C + 'tabs.json', tabsCache); await writeMap(C + 'geocode.json', geoCache); await writeMap(C + 'ai.json', aiCache);
-  await writeRows(D + 'filings.json', { period: { start: iso(startD), end: iso(endD) }, built: now.toISOString(), unmapped: rows.length - fresh.length }, 'filings', filings);
-  await fs.writeFile(D + 'changes.json', JSON.stringify(feed));
+  // write data + caches (caches pruned to filings still in the window); a run that skipped TDLR leaves all of them as they were
+  if (!tdlrSkipped) {
+    const live = new Set(rows.map(r => r.ProjectNumber)), liveAi = new Set(rows.map(aiKey));
+    for (const k of Object.keys(tabsCache)) if (!live.has(k) && !ONLY.length) delete tabsCache[k];
+    for (const k of Object.keys(aiCache)) if (!liveAi.has(k) && !ONLY.length) delete aiCache[k];
+    await writeMap(C + 'tabs.json', tabsCache); await writeMap(C + 'geocode.json', geoCache); await writeMap(C + 'ai.json', aiCache);
+    await writeRows(D + 'filings.json', { period: { start: iso(startD), end: iso(endD) }, built: now.toISOString(), unmapped: rows.length - fresh.length }, 'filings', filings);
+    await fs.writeFile(D + 'changes.json', JSON.stringify(feed));
+  }
 
   // optional weekly digest to a Zapier catch hook
   if (process.env.ZAPIER_DIGEST_WEBHOOK && items.length) {

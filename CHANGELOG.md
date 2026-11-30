@@ -5,6 +5,14 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
+### 1:03 PM CT: Multi-parcel reports: proper names, no stray commas, whole-site acreage (`matthew/vigilant-gates-jr09wi`, a0bd5e7)
+Fixes from a real four-parcel export on the Waller / Harris county line.
+- **No more "4 parcels at" or ", TX 77484":** some county records have no street for raw land, only a state and ZIP, and the app was showing that as the address and building the report's title from it. A record with no street now shows a dash, the address is no longer repeated ("FM 362, TX 77484, TX, 77484"), and a report on several parcels is named from the first parcel that has a street (**4 parcels at FM 362**), else by their one owner or their city.
+- **Counties listed once:** "WALLER County, HARRIS County, Harris County, TX" now reads "Waller County, Harris County, TX".
+- **Parcel Map totals cover the whole site:** a parcel whose record has no acreage is measured from its outline (marked with a star) and counted, so the four parcels total 145.67 acres instead of 98.01. A parcel with no appraised value is named under the table, since the value totals leave it out.
+- **Parcel Map layout:** the table and **Site at a glance** no longer run off the bottom of the first page with several parcels (the map gives up height; past four parcels the table gets its own page), and each parcel's own page shows its own number on its map (they all said 1).
+- **Topography:** the cross-sections said "Vertical ×0"; they now give the real vertical stretch. The accuracy line no longer says "10 m model" when the source didn't report its resolution.
+
 ### 12:40 PM CT: Grocery stores drawn as one store, H-E-B site plans, angled parking and drive-thru lanes for agents (`matthew/magical-albattani-zexrfq`, 9f42bd6, f1ac64b)
 - **Grocery stores are their own building type:** name a grocer (H-E-B, Kroger, a supermarket) or say "grocery store" and the building is one store of about 105,000 sf, parked at about 5 a 1,000 sf, sized from five recent H-E-B stores near Hockley.
 - **Plan sets draw a grocery store, not 12 shops:** before, a 105,000 sf store came out of the plan set as twelve 35-ft tenant bays with twelve storefronts. Now the floor plan has the vestibules and checkouts, customer service, curbside pickup staging, the pharmacy with its drive-thru window, produce, the grocery aisles, the meat, deli, bakery and dairy counters, prep kitchens, walk-in coolers and freezers, offices and receiving with three dock doors; the elevations, structure, mechanical, plumbing, electrical and fire sheets follow it.
@@ -12,6 +20,12 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 - **Big plan sets come in volumes:** a full set for a large store could fail at the very end because the file was over the 20 MB storage limit (it did today for the H-E-B, 66 sheets). Such a set now comes as numbered volumes in sheet order, each with its own download link.
 - **The H-E-B OFFER on FM 362 (Waller):** four live options on the 86-acre tract (H-E-B alone; with outparcels; with outparcels and inline shops; with the proposed 100 ft thoroughfare through the site), a pricing and pro forma workbook, and a store-sheet preview, in the project folder.
 - Checked on the real 86-acre tract: all four options pass the quality check with no failures in the live app; 12 sheets of the grocery store drawn and looked at; the full test suite.
+
+### 12:29 PM CT: Projects sync again, reports from inside a project, and a TDLR outage no longer stops the nightly update (`matthew/jolly-dijkstra-oesk0z`, d55c154, f74629a)
+- **Projects sync again:** from Nov 16 until today no project reached the team's cloud. The cloud storage only accepted pictures and PDFs, so the save of any big project was refused, and that refusal also stopped the computer from sending its other projects and from fetching teammates' ones, so everything stayed on the computer it was made on. The storage now accepts projects (fixed on the live database today; within a minute the stuck projects arrived, 44 → 46, including the big one). The app also changed so that this can't block everything again: if one project can't be saved, the rest still sync, teammates' changes still come in, and a message names the one that's waiting.
+- **No sign-in for projects:** confirmed that the live site asks for no passcode or login: everyone who opens it sees and edits the same projects.
+- **Reports from a project:** an open site plan now has **Reports for these parcels** at the bottom of its panel on every step, and the project's **Overview** page has the same block: Parcel Map, Topography, Site Environmental, Area Report and Parcel Outline for all the project's parcels as one site. Before, a project had no report buttons, and the Reports page said "none open" or used the one parcel the plan was started from. The Reports page now uses the last project opened until you click a parcel on the map. Checked in a browser on the 3-parcel Waller sample project: each button sends all 3 parcels.
+- **TDLR outages:** when the state's construction-filings site is down (it caused 4 of the 12 failed nightly runs in November), the night's filings are skipped and kept as they were, and markets, area figures and the rest still update. Any other error still fails the run.
 
 ## 2026-11-17
 

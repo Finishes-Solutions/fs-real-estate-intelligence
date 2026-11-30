@@ -33,7 +33,10 @@ export function initSiteReports(ctx) {
   // A parcel drawn from the map's lines alone (fromLines: no acres or values) gives way to its Regrid record once that has
   // been fetched for it (2026-10-30, Sevier County TN: the Parcel Map showed 0.00 acres and $0 beside a fetched record).
   // With several picked and the All tab open, it's all of them together (src/building.js selectionReportTarget).
-  const target = () => { const b = ctx.currentBuilding?.(); if (!b) return ctx.selectionReportTarget?.() || null;
+  // Inside a project (a plan open on the map, or the project's page) it's the project's parcels, all of them as one site
+  // (src/siteplan.js projectReportTarget): the card behind a plan still holds the one parcel it was opened from.
+  const target = () => { const pt = ctx.sitePlan?.editing || ctx.currentProject?.() ? ctx.projectReportTarget?.() : null; if (pt) return pt;
+    const b = ctx.currentBuilding?.(); if (!b) return ctx.selectionReportTarget?.() || ctx.lastProjectReportTarget?.() || null; // (the last project opened, once its plan is closed)
     const rg = ctx.lastRegrid, rgHere = !!rg?.geom && Math.hypot(rg.center[0] - b.center[0], rg.center[1] - b.center[1]) <= 1e-4;
     if (b.parcel?.geometry && !(b.parcel.fromLines && rgHere)) return { parcels: [b.parcel], center: b.center, label: b.parcel.situs || b.title || '' };
     if (!rgHere) return null;
