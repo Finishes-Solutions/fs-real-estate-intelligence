@@ -172,6 +172,20 @@ if (localChrome()) {
   const n0 = docOf(sample.id).plans.length;
   t = ok(await call('save_plan_to_project', { plan_id: pid2, make_study_option: false, by: 'Matt' }), 'save_plan_to_project'); assert.match(t, /Saved to .* as Option \w+ \(option_id/);
   const d = docOf(sample.id); assert.equal(d.plans.length, n0 + 1, 'a new option, nothing replaced'); assert.equal(d.plans.at(-1).elements.find(e => e.id === piece[1]).floors, 4); assert.equal(d.plans.at(-1).by, 'Matt (agent)');
+  // a new layout for that same option: its id and name stay (or the name given), the layout before is kept with it
+  { const opt = docOf(sample.id).plans.at(-1), n1 = docOf(sample.id).plans.length;
+    t = ok(await call('plan_edit', { plan_id: pid2, edits: [{ action: 'change', target: piece[2].trim(), floors: 5 }] }, {}), 'plan_edit'); const pid3 = /Plan id: ([\w-]+)/.exec(t)[1];
+    t = ok(await call('save_plan_to_project', { plan_id: pid3, option_id: opt.id, name: 'Grocery store with fuel', request: 'H-E-B alone, with H-E-B Fuel and the car wash', make_study_option: false, by: 'Matt' }), 'save_plan_to_project replace');
+    assert.match(t, /Replaced the layout of Grocery store with fuel .*the layout before is kept/);
+    const d2 = docOf(sample.id), o2 = d2.plans.find(x => x.id === opt.id); assert.equal(d2.plans.length, n1, 'replaced, not added');
+    assert.equal(o2.name, 'Grocery store with fuel'); assert.equal(o2.request, 'H-E-B alone, with H-E-B Fuel and the car wash'); assert.equal(o2.elements.find(e => e.id === piece[1]).floors, 5);
+    assert.equal(o2.previous.elements.find(e => e.id === piece[1]).floors, 4, 'the layout before is kept'); assert.ok(!o2.previous.previous, 'one step back, not a chain');
+    const r2 = await call('save_plan_to_project', { plan_id: pid3, option_id: 'nooption', by: 'Matt' }); assert.ok(r2.isError && /No option nooption/.test(text(r2)), 'an unknown option is refused'); }
+  // an option is named by what its buildings are, not the program it was first laid out from
+  { const P = await import('../lib/mcp/projects.mjs'), b = (name, use, w, d) => ({ kind: 'building', name, use, x: 0, y: 0, w, d, rot: 0 });
+    assert.equal(P.optionUse({ program: { use: 'fuel' }, elements: [b('H-E-B', 'retail', 420, 250), b('C-store', 'fuel', 60, 50)] }), 'Grocery store with fuel');
+    assert.equal(P.optionUse({ program: { use: 'fuel' }, elements: [b('H-E-B', 'retail', 420, 250), b('Inline shops', 'retail', 222, 90)] }), 'Grocery-anchored center');
+    assert.equal(P.optionUse({ program: { use: 'fuel' }, elements: [b('C-store', 'fuel', 60, 50)] }), (await import('../lib/siteplan.mjs')).USES.fuel.label); }
   ST.hooks.store = null; }
 
 // a reference file added to a project (the Files tab): kept in the platform's own site-files bucket, listed on the
