@@ -5,40 +5,42 @@ FM 362 Development LLC; 84.8 acres measured), with pricing, a pro forma and the 
 by Chuck, Nov 30, 2026. Reference: the team's aerial study of five H-E-B stores near Hockley (`docs/grocery-anchor.md`)
 and Finishes Development's 61 + 25 acre site plan (the proposed thoroughfare and a labeled 100 ft pipeline).
 
-## The options (live in Real Estate Intelligence)
+## The options (in the H-E-B OFFER project, `mx3jvl808anfd`)
 
-| Option | Plan id | What it is | Quality check |
-|---|---|---|---|
-| A | `Seuf71wQaCUE` | H-E-B alone: 105,000 sf store facing FM 362 across its parking field, 40 covered curbside stalls, pharmacy drive-thru, truck court with its own truck entrance and route, H-E-B Fuel (9 pumps, 3,000 sf store) and H-E-B Car Wash at the main entrance, 7.2 ac detention, two future pad areas | READY WITH NOTES |
-| B | `mnIMgyb9busA` | A + four outparcels on FM 362 (two QSR drive-thru pads, a sit-down restaurant, a bank) on a looped pad drive | READY WITH NOTES |
-| C | `r8ujr9pgAdAN` | B + 43,200 sf of inline shops north of the fuel center | READY WITH NOTES |
-| D | `Mn-_i9yoxhwc` | The proposed 100 ft thoroughfare through the site (traced from the 61 + 25 acre plan) with the H-E-B at its corner with FM 362, trucks in off the new road, pads at the corner and in the wedge, detention and ~50 ac of future development north of the road | READY WITH NOTES |
+Laid out after the approved H-E-B site plans for McKinney Falls and Congress Ave (Austin): 60° parking in double rows
+run straight out from the storefront on one-way aisles (364 ft rows), a 10 ft walk from each of the two entrances with
+the accessible stalls at its store end on both sides, planted islands at every row end, 30 ft fire lanes along the
+storefront and across the front of the field, the dock and truck court behind the store with its own truck route, H-E-B
+Fuel (9 pumps) and the car wash on the corner of FM 362.
 
-The only note on each is detention: the app sizes it for all 85 acres; the ponds are sized for the ~30 developed
-acres at the Waller guardrail (1 ac-ft a developed acre), the future tracts bringing their own.
+| Project option | Is | What it is |
+|---|---|---|
+| A · HEB Standalone Option | yours | the outline you drew (85.7 ac), nothing laid out |
+| B | Option A here | H-E-B alone (105,000 sf), 32 covered curbside stalls on its west wall, pharmacy drive-thru on its east wall, 598 stalls (13 accessible), two future pad areas, 7.2 ac detention |
+| C | Option B here | B with 19,980 sf of inline shops attached to the store's east end (pharmacy lane behind them), a QSR and a bank with drive-thrus and a sit-down restaurant on pads north of the fuel center, 901 stalls (19 accessible) |
+| D | Option C here | C with shops on both ends (19,950 sf west, 19,980 sf east) and the pickup as signed covered rows in the field by the west entrance (as at Cypress Market), 975 stalls (20 accessible) |
+| E | Option D here | the proposed 100 ft thoroughfare through the site (traced from the 61 + 25 acre plan), the H-E-B at its corner with FM 362, 8,010 sf of shops on its north end (all the pocket south of the road can park), trucks in off the new road, employee parking behind, 495 stalls for 488 required |
 
-The live plans use 90° parking and no curbside canopy, because the live app's editor can't take angled rows, canopies
-over stalls or drive-thru lanes until the Nov 30 changes are deployed. `out/option_*_angled_preview.png` show the
-same options with 60° parking, the canopy and the drive-thru lanes; once deployed, send `data/option_*.edits.json` to
-`plan_edit` on base plan `533ra1DVy14y` to make them live.
+All four pass the app's quality check with no failures; the one note is detention (the app sizes it for all 85 acres,
+the ponds are sized for the ~30 developed acres at the Waller guardrail). `out/option_*_angled_preview.png` are the
+same layouts drawn locally.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `out/HEB_Waller_Option_{A,B,C}_Site_Plan.pdf`, `out/HEB_Waller_Option_D_Thoroughfare_Site_Plan.pdf` | The live site plan sheets, 24 x 36 |
-| `out/option_{A,B,C,D}_angled_preview.png` | The same with 60° parking, curbside canopy and drive-thru lanes (needs the deploy) |
+| `out/option_{A,B,C,D}_angled_preview.png` | The layouts drawn locally |
 | `out/HEB_Waller_Option_A_Store_Sheets_Preview.pdf` | 12 sheets of Option A drawn with the new grocery design (C-101, A-101/201/301/601, S-101, M-101, P-101, E-201, FP-201, LS-101, G-003): rule-based design, rendered locally |
 | `out/HEB_Waller_Pricing_ProForma.xlsx` | Budget, deal structures, sensitivity, program; live formulas, every input with low / base / high and its source |
-| `data/option_*.edits.json` | The typed edits for each option; `option_D.live.edits.json` and `option_A.live-v1.edits.json` are the 90° versions sent to the live app |
+| `data/option_*.edits.json` | The typed edits that make each option from the base plan (sent to `plan_edit`) |
 | `data/base_plan_533ra1DVy14y.json` | The engine's fuel-station plan for the tract that every option starts from (terrain left out) |
 | `data/model.json` | The base-case numbers below |
 | `scripts/heb_site.mjs` | Builds each option's edits and checks them with the app's own editor and quality check |
 | `scripts/model.py` | Builds the workbook and `data/model.json` |
 
 ```bash
-node projects/heb-waller/scripts/heb_site.mjs projects/heb-waller/data/base_plan_533ra1DVy14y.json /tmp/D.json D          # 60° version
-node projects/heb-waller/scripts/heb_site.mjs projects/heb-waller/data/base_plan_533ra1DVy14y.json /tmp/D.json D legacy   # what the live app takes today
+node projects/heb-waller/scripts/heb_site.mjs projects/heb-waller/data/base_plan_533ra1DVy14y.json /tmp/D.json D
 python3 -I projects/heb-waller/scripts/model.py
 ```
 
@@ -55,15 +57,12 @@ python3 -I projects/heb-waller/scripts/model.py
 
 ## Open items
 
-- **The H-E-B OFFER project** in Real Estate Intelligence isn't visible to the agent's tools; the plans are saved as
-  plan ids. Save them to it with `save_plan_to_project` (or Save as new option) and run the feasibility study there.
 - **100 ft pipeline:** labeled on the 61 + 25 acre plan, line not confirmed. If it crosses the frontage, A-C's parking
   fields may sit on it. Needs a survey or the pipeline's easement drawing.
 - **Water and sewer:** no MUD or CCN found on the site; the biggest cost unknown.
 - **Trade area:** ~29,200 people and $45M a year of grocery spending within 5 miles today (+42% since 2020). A
   105,000 sf store is a bet on growth.
-- **Plan sets in the live app** still draw the store as 12 tenant bays until the deploy; the three volumes made today
-  (jobs `VcDm0_g3L0LE`, `_aDu73k3giej`, `09bjOO0oFSgQ`; site, civil, landscape and fuel sheets are usable) should be
-  remade after it, as one set (it will come in volumes over 20 MB).
+- **Plan sets:** the store is now drawn as one grocery store and a big set comes in volumes (deployed Nov 30). The three
+  volumes made earlier that day (tenant bays) are superseded: make the set again from the project's options.
 - The appraisal-comps tool failed on the server today (`cad_account_bundle` missing); land values here are from the
   parcels' own 2026 appraisal values.

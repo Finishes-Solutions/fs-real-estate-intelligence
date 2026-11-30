@@ -5,6 +5,11 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
+### 3:50 PM CT: Project options updated in place and named by what they are; H-E-B options finished (`matthew/magical-albattani-zexrfq`, d1c0320)
+- **Options updated in place:** an agent saving a corrected layout to a project can now give an option a new layout instead of adding another one; the option keeps its name and its previous layout is kept with it. It can also name and describe the option.
+- **Options named by what they are:** a project's options are labelled by their buildings ("Grocery store with fuel", "Grocery-anchored center"), not by what the first layout was asked for ("Gas station / c-store" before, on every H-E-B option).
+- **H-E-B OFFER:** the four options named and described on the project; the sit-down restaurant pad moved within reach of its fire lane; the accessible stalls in front of the west shops.
+
 ### 2:46 PM CT: H-E-B options laid out like the real H-E-B site plans; accessible stalls by row; shops attached to a store (`matthew/magical-albattani-zexrfq`, c3f9224)
 - **H-E-B OFFER options rebuilt from the real H-E-B plan sets:** laid out after the approved McKinney Falls and Congress Ave (Austin) site plans: 60° parking in double rows run straight out from the storefront on one-way aisles, a walk from each entrance out through the field, planted islands at every row end, 30 ft fire lanes along the storefront, the dock and truck court behind, H-E-B Fuel and the car wash on the corner. Saved to the H-E-B OFFER project as four options.
 - **Accessible parking where real stores put it:** the accessible stalls now sit at the store end of the rows beside each entrance walk, both sides, square to the aisle with their access aisles. Before, they went to whichever row was nearest any building (the pickup stalls or the fuel station). Agents can mark which rows hold them.
