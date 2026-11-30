@@ -24,7 +24,7 @@ to it, Option D's pickup moved out of the field to the store's west side behind 
 | E | Option D here | the proposed 100 ft thoroughfare through the site (traced from the 61 + 25 acre plan); the H-E-B faces it across a field cut off along the road by a perimeter drive, 8,010 sf of shops on its north end, curbside canopy and pharmacy lane along its south wall, dock and truck court behind it with trucks in off the new road, 503 stalls for 488 |
 
 All four pass the app's quality check with no failures; the one note is detention (the ponds are sized for the ~30
-developed acres at the Waller guardrail). Live plans: B `2H2rEARrPPG4`, C `it-jEeLTRi2o`, D `JAKUFqyQshia`, E `6x1UDqg-W97D`.
+developed acres at the Waller guardrail). Live plans: B `mfXPKAFjB5K7`, C `UTSqZzDM0jg7`, D `H0oDhQ417IjP`, E `74yeNHTrF6Ii` (opened from the project, so their headers read "0 FM 362, Waller, TX 77484 · Harris and Waller Counties"; driveways named Main entry, West entrance, Truck entrance, H-E-B Fuel entrance).
 `out/option_*_angled_preview.png` are earlier versions.
 
 ## Files
