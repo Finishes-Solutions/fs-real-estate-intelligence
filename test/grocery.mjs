@@ -3,7 +3,7 @@
 // 86-acre tract, edited the way the live app is (lib/siteedit.mjs), then checked with the app's quality check.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { applyEdits } from '../lib/siteedit.mjs';
+import { applyEdits, sheetFrame } from '../lib/siteedit.mjs';
 import * as S from '../lib/siteplan.mjs';
 import * as G from '../lib/guardrails.mjs';
 import * as PD from '../lib/plandesign.mjs';
@@ -32,7 +32,7 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   const rx = els.find(e => e.name === 'Pharmacy drive-thru'); assert.equal(rx?.note, 'Drive-thru lane'); assert.equal(rx.width, 12);
   assert.ok(!a.items.some(i => i.area === 'fire' && i.level === 'fail'), opt + ': the drive-thru lane is no fire-lane failure');
   // trucks have their own way in to the truck court
-  assert.ok(els.some(e => e.name === 'Truck court') && els.some(e => e.name === 'Truck route'), opt + ': truck court and route');
+  assert.ok(els.some(e => e.name === 'Truck court') && els.some(e => /^(Truck route|North drive and truck entrance)$/.test(e.name || '')), opt + ': truck court and route');
   // accessible stalls where the H-E-B sites have them: all of them placed, in the rows marked beside the entrance walks
   { const ac = S.accessible(plan), pinned = els.filter(e => e.kind === 'parking' && e.ada > 0), hold = pinned.map(S.outline);
     assert.equal(ac.stalls.length, ac.count, opt + ': every accessible stall placed (' + ac.count + ')');
@@ -42,7 +42,13 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   // shops attached to the store share its wall and aren't an overlap
   const shops = els.filter(e => /^Inline shops/.test(e.name || '')); assert.equal(shops.length, { A: 0, B: 1, C: 2, D: 1 }[opt], opt + ': attached shops');
   for (const sh of shops) assert.ok(S.gapBetween(S.outline(sh), S.outline(heb)) < 0.01, opt + ': ' + sh.name + ' is attached to the store');
-  if (opt === 'B' || opt === 'C') { const dt = els.filter(e => e.kind === 'drive' && e.note === 'Drive-thru lane' && e.path?.length === 4 && !e.wash); assert.equal(dt.length, 2, opt + ': the QSR and the bank have drive-thru lanes'); }
+  // no standalone pad buildings: the only buildings are the store, its attached shops and the fuel store and car wash
+  assert.deepEqual(els.filter(e => e.kind === 'building' && e.name !== 'H-E-B' && !/^Inline shops/.test(e.name || '') && e.use !== 'fuel').map(e => e.name), [], opt + ': no pad buildings');
+  // H-E-B Fuel keeps its own driveway off FM 362, and no parking sits in the strip between the cross drive and FM 362
+  const f = sheetFrame(plan), ents = S.entrancesOf(els);
+  assert.ok(ents.some(e => e.name === 'H-E-B Fuel entrance' && f.to(S.centroid(S.shapeOf(e)))[0] > 1700), opt + ': the fuel center has its own FM 362 entrance');
+  assert.ok(ents.length >= 2, opt + ': the store and the fuel each have a way in');
+  assert.ok(!els.some(e => e.kind === 'parking' && !e.vac && e.lock !== true && f.to([e.x, e.y])[1] < 150), opt + ': no parking along FM 362 in front of the cross drive');
 }
 
 // the plan set draws the store as one grocery store, never tenant bays; the fuel store and car wash keep their own types

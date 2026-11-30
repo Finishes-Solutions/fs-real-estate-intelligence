@@ -8,22 +8,24 @@ and Finishes Development's 61 + 25 acre site plan (the proposed thoroughfare and
 ## The options (in the H-E-B OFFER project, `mx3jvl808anfd`)
 
 Laid out after the approved H-E-B site plans for McKinney Falls and Congress Ave (Austin): 60° parking in double rows
-run straight out from the storefront on one-way aisles (364 ft rows), a 10 ft walk from each of the two entrances with
-the accessible stalls at its store end on both sides, planted islands at every row end, 30 ft fire lanes along the
-storefront and across the front of the field, the dock and truck court behind the store with its own truck route, H-E-B
-Fuel (9 pumps) and the car wash on the corner of FM 362.
+run straight out from the storefront on one-way aisles, a 10 ft walk from each of the two entrances with the accessible
+stalls at its store end on both sides, planted islands at every row end, 30 ft fire lanes along the storefront and across
+the front of the field, the dock and truck court behind the store with its own truck route, H-E-B Fuel (9 pumps) and the
+car wash on the corner of FM 362 with their own FM 362 driveway. Redrawn Nov 30 after review: no pad buildings, no parking
+in the strip along FM 362, the field sized to what each option needs (rows of 364 / 290 / 250 ft) with the store pulled up
+to it, Option D's pickup moved out of the field to the store's west side behind the shops, Option E redrawn.
 
 | Project option | Is | What it is |
 |---|---|---|
 | A · HEB Standalone Option | yours | the outline you drew (85.7 ac), nothing laid out |
-| B | Option A here | H-E-B alone (105,000 sf), 32 covered curbside stalls on its west wall, pharmacy drive-thru on its east wall, 598 stalls (13 accessible), two future pad areas, 7.2 ac detention |
-| C | Option B here | B with 19,980 sf of inline shops attached to the store's east end (pharmacy lane behind them), a QSR and a bank with drive-thrus and a sit-down restaurant on pads north of the fuel center, 901 stalls (19 accessible) |
-| D | Option C here | C with shops on both ends (19,950 sf west, 19,980 sf east) and the pickup as signed covered rows in the field by the west entrance (as at Cypress Market), 975 stalls (20 accessible) |
-| E | Option D here | the proposed 100 ft thoroughfare through the site (traced from the 61 + 25 acre plan), the H-E-B at its corner with FM 362, 8,010 sf of shops on its north end (all the pocket south of the road can park), trucks in off the new road, employee parking behind, 495 stalls for 488 required |
+| B | Option A here | H-E-B alone (105,000 sf), 32 covered curbside stalls on its west wall, pharmacy drive-thru on its east wall, 569 stalls for 454 required, truck entrance at the west end, 7.2 ac detention |
+| C | Option B here | B with 19,980 sf of inline shops attached to the store's east end (pharmacy lane behind them), 664 stalls for 538 |
+| D | Option C here | C with shops on both ends (19,950 sf west, 19,980 sf east); curbside canopy (32 stalls) behind the west shops on the store's west side, in off the west drive; 699 stalls for 622 |
+| E | Option D here | the proposed 100 ft thoroughfare through the site (traced from the 61 + 25 acre plan); the H-E-B faces it across a field cut off along the road by a perimeter drive, 8,010 sf of shops on its north end, curbside canopy and pharmacy lane along its south wall, dock and truck court behind it with trucks in off the new road, 503 stalls for 488 |
 
-All four pass the app's quality check with no failures; the one note is detention (the app sizes it for all 85 acres,
-the ponds are sized for the ~30 developed acres at the Waller guardrail). `out/option_*_angled_preview.png` are the
-same layouts drawn locally.
+All four pass the app's quality check with no failures; the one note is detention (the ponds are sized for the ~30
+developed acres at the Waller guardrail). Live plans: B `2H2rEARrPPG4`, C `it-jEeLTRi2o`, D `JAKUFqyQshia`, E `6x1UDqg-W97D`.
+`out/option_*_angled_preview.png` are earlier versions.
 
 ## Files
 
@@ -52,7 +54,7 @@ python3 -I projects/heb-waller/scripts/model.py
 - Build-to-suit at a 7.25% rent constant and a 5.75% cap: rent $4.7M, value $81.6M, **profit $15.7M** (24%). H-E-B
   usually buys and builds its own stores, so treat this as the upside case; the sensitivity sheet shows it at other
   spreads.
-- Pads (B, C): **$2.4M** net; inline shops (C): **$2.7M** profit at an 8.9% yield on cost.
+- Inline shops (C): **$2.7M** profit at an 8.9% yield on cost. (The pads in the earlier B and C, $2.4M net, were taken out of the layouts on review; the workbook still carries them as a separate line.)
 - Held land once H-E-B opens: about **$2.8-3.3M** of uplift (speculative, not appraised).
 
 ## Open items
