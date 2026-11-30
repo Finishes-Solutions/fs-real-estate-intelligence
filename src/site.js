@@ -3,6 +3,7 @@
 // Facts come from api/site (live, cached a week) and data/area.json (nightly). Sources are listed only when the
 // "Show sources on cards" setting is on (Settings › Appearance), and always in exported reports.
 import { getJSON, errorBox } from './reportkit.js';
+import { siteLabel } from './lib/sitelabel.mjs';
 
 export function initSite(ctx) {
   let repMi = 1; // radius for the Site section's Crime / FEMA reports, kept while the app is open
@@ -32,7 +33,7 @@ export function initSite(ctx) {
 
   ctx.renderSite = async (el, center, parcel, parcels = null) => {
     // a building on several parcels: its reports are for all of them together (parcels: every parcel under it)
-    const lots = (parcels || []).filter(p => p?.geometry), many = lots.length > 1 && lots.some(p => p.propId === parcel?.propId), repT = !parcel?.geometry ? null : many ? { parcels: lots, center, label: lots.length + ' parcels' + (parcel.situs ? ' at ' + parcel.situs.split(',')[0] : '') } : { parcels: [parcel], center, label: parcel.situs || '' };
+    const lots = (parcels || []).filter(p => p?.geometry), many = lots.length > 1 && lots.some(p => p.propId === parcel?.propId), repT = !parcel?.geometry ? null : many ? { parcels: lots, center, label: siteLabel([parcel, ...lots.filter(p => p.propId !== parcel.propId)]) } : { parcels: [parcel], center, label: parcel.situs || '' };
     if (!el) return;
     el.innerHTML = '<div class="lt">Site</div><div class="rnote loading">Checking flood zone, traffic and districts…</div>';
     const addr = /^\d/.test(parcel?.situsStreet || '') ? parcel.situsStreet : '', zip = parcel?.situsZip || '';

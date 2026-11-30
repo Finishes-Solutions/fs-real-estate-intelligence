@@ -5,6 +5,14 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-11-30
 
+### 1:03 PM CT: Multi-parcel reports: proper names, no stray commas, whole-site acreage (`matthew/vigilant-gates-jr09wi`, a0bd5e7)
+Fixes from a real four-parcel export on the Waller / Harris county line.
+- **No more "4 parcels at" or ", TX 77484":** some county records have no street for raw land, only a state and ZIP, and the app was showing that as the address and building the report's title from it. A record with no street now shows a dash, the address is no longer repeated ("FM 362, TX 77484, TX, 77484"), and a report on several parcels is named from the first parcel that has a street (**4 parcels at FM 362**), else by their one owner or their city.
+- **Counties listed once:** "WALLER County, HARRIS County, Harris County, TX" now reads "Waller County, Harris County, TX".
+- **Parcel Map totals cover the whole site:** a parcel whose record has no acreage is measured from its outline (marked with a star) and counted, so the four parcels total 145.67 acres instead of 98.01. A parcel with no appraised value is named under the table, since the value totals leave it out.
+- **Parcel Map layout:** the table and **Site at a glance** no longer run off the bottom of the first page with several parcels (the map gives up height; past four parcels the table gets its own page), and each parcel's own page shows its own number on its map (they all said 1).
+- **Topography:** the cross-sections said "Vertical ×0"; they now give the real vertical stretch. The accuracy line no longer says "10 m model" when the source didn't report its resolution.
+
 ### 12:29 PM CT: Projects sync again, reports from inside a project, and a TDLR outage no longer stops the nightly update (`matthew/jolly-dijkstra-oesk0z`, d55c154, f74629a)
 - **Projects sync again:** from Nov 16 until today no project reached the team's cloud. The cloud storage only accepted pictures and PDFs, so the save of any big project was refused, and that refusal also stopped the computer from sending its other projects and from fetching teammates' ones, so everything stayed on the computer it was made on. The storage now accepts projects (fixed on the live database today; within a minute the stuck projects arrived, 44 → 46, including the big one). The app also changed so that this can't block everything again: if one project can't be saved, the rest still sync, teammates' changes still come in, and a message names the one that's waiting.
 - **No sign-in for projects:** confirmed that the live site asks for no passcode or login: everyone who opens it sees and edits the same projects.

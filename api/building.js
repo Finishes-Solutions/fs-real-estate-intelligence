@@ -9,6 +9,7 @@
 // Every part is optional: a failing source returns an error string for that section, never a 500.
 import { rateLimit } from './_lib/guard.mjs';
 import { lidarHeight } from '../lib/height.mjs';
+import { streetOf as street0 } from '../lib/sitelabel.mjs';
 
 const PARCELS = process.env.PARCEL_SERVICE || 'https://feature.geographic.texas.gov/arcgis/rest/services/Parcels/stratmap_land_parcels_48_most_recent/MapServer/0';
 // the main public Overpass server is often busy; two community mirrors carry the same OpenStreetMap data
@@ -62,19 +63,21 @@ export function geomAcres(g) {
 // and stamp every account on a shared outline with one account's legal acreage: 23737 FM 2920, Hockley showed 1.83 ac on
 // a 29 ac outline); else the legal acreage. The legal acreage is kept beside it when it differs by more than 10%.
 // shared: how many appraisal accounts carry this same outline (stacked accounts, condominium units).
+export const streetOf = s => street0(s) || null; // 'FM 362, TX 77484' -> 'FM 362'; null when the roll has no street
 export function normalizeParcel(attrs, geometry, shared = 1) {
   const a = attrs || {}, gis = num(pick(a, 'GIS_AREA')), legal = num(pick(a, 'LEGAL_AREA')), unit = pick(a, 'GIS_AREA_UNIT', 'LGL_AREA_UNIT'), geom = esriPolygon(geometry), drawn = geomAcres(geom);
   const acresUnit = !unit || /acre/i.test(String(unit));
   const [area, areaSource] = gis > 0 ? [gis, 'gis'] : drawn && acresUnit ? [drawn, 'outline'] : legal > 0 ? [legal, 'legal'] : [null, null];
   const legalDiffers = legal > 0 && areaSource !== 'legal' && acresUnit && Math.abs(legal - area) > 0.1 * Math.max(legal, area);
   const mail = [pick(a, 'MAIL_LINE1', 'MAIL_ADDR'), pick(a, 'MAIL_LINE2'), [pick(a, 'MAIL_CITY'), pick(a, 'MAIL_STAT', 'MAIL_STATE'), pick(a, 'MAIL_ZIP')].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const tidy = v => String(v || '').replace(/\s+,/g, ',').replace(/(,\s*)+$/, '').replace(/,\s*,/g, ',').trim(); // "Highway 90A , ," -> "Highway 90A"
+  // "Highway 90A , ," -> "Highway 90A"; ", TX 77484" (no street on the roll, only a state and ZIP) -> nothing
+  const tidy = v => { const s = String(v || '').replace(/\s+,/g, ',').replace(/,\s*,/g, ',').replace(/(,\s*)+$/, '').replace(/^(\s*,)+\s*/, '').trim(); return /^(TX|TEXAS)?\s*\d{5}(-\d{4})?$/i.test(s) ? '' : s; };
   const situs = tidy(pick(a, 'SITUS_ADDR') || [pick(a, 'SITUS_NUM'), pick(a, 'SITUS_STREET', 'SITUS_STRE', 'SITUS_ST_1'), pick(a, 'SITUS_ST_2')].filter(Boolean).join(' ')), city = pick(a, 'SITUS_CITY');
   const raw = Object.fromEntries(Object.entries(a).filter(([k, v]) => v != null && String(v).trim() !== '' && !/^null$/i.test(String(v).trim()) && !/^(objectid|shape|globalid|st_area|st_perimeter)/i.test(k)).slice(0, 60).map(([k, v]) => [k, String(v).slice(0, 160)]));
   return {
     propId: pick(a, 'PROP_ID', 'GEO_ID'), owner: pick(a, 'OWNER_NAME'), mailing: mail || null,
     situs: situs ? (city && !situs.toLowerCase().includes(String(city).toLowerCase()) ? situs + ', ' + city : situs) : null, county: pick(a, 'COUNTY'),
-    situsStreet: situs || null, situsCity: city, situsZip: (String(pick(a, 'SITUS_ZIP') || '').match(/\d{5}/) || [null])[0],
+    situsStreet: streetOf(situs), situsCity: city, situsZip: (String(pick(a, 'SITUS_ZIP') || '').match(/\d{5}/) || [null])[0],
     landUse: pick(a, 'LOC_LAND_USE', 'LAND_USE', 'STATE_CD'), marketValue: num(pick(a, 'MKT_VALUE')), landValue: num(pick(a, 'LAND_VALUE')),
     improvementValue: num(pick(a, 'IMP_VALUE')), yearBuilt: pick(a, 'YEAR_BUILT'), acquired: fmtDate(pick(a, 'DATE_ACQ', 'DEED_DATE')), taxYear: pick(a, 'TAX_YEAR'),
     area: area ? Math.round(area * 100) / 100 + ' ' + (unit && areaSource !== 'outline' ? String(unit).toLowerCase() : 'acres') : null, areaSource, raw, // StratMap areas are acres unless a unit says otherwise

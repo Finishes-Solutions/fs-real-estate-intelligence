@@ -439,6 +439,8 @@ These four are unbranded (no company name), black and white with blue accents, s
 
 **Reports from a project.** Inside a project you don't need to pick the parcels again: an open site plan has **Reports for these parcels** at the bottom of its panel (on every step), for every parcel of that option's site together, and the project page's **Overview** tab has the same block for all the project's parcels. The **Reports** page uses the last project you had open (**For the selected parcels**, named after the project) until you click a parcel or pick some on the map.
 - A pick with no parcel outline (no appraisal record there and no Regrid record fetched yet) is left out, and the card says how many.
+- The report is named from the first parcel that has a street address (**4 parcels at FM 362**); when none has one, by their owner if they share one, else their city. County records for raw land often have no street: the report shows a dash there.
+- In the Parcel Map, a parcel whose record has no acreage is measured from its outline (marked with a star) so the site total covers every parcel, and a parcel with no appraised value is named under the table because the value totals leave it out. With more than four parcels the table gets its own page.
 
 - The green **Export** button on the map opens **New report**, which makes:
   - a **Summary report** (PDF, Excel or web page);
@@ -1194,6 +1196,7 @@ The **?** button at the top right (Data & help; on phones, More → Data sources
 
 ## Recently added
 
+- **Cleaner multi-parcel reports (Nov 30):** reports on several parcels get a proper name, records with no street no longer show stray commas, and the Parcel Map's acreage total covers every parcel.
 - **Projects sync again (Nov 30):** from Nov 16 until today a big project couldn't reach the team's cloud, and on a computer holding one, nothing else synced either, so projects stayed on that computer. Fixed: every computer now sees the same projects, and if one project can't be saved, the rest still sync and the page names the one that's waiting.
 - **Reports from a project (Nov 30):** an open site plan and the project's Overview page now have one-click reports (Parcel Map, Topography, Site Environmental, Area Report, Parcel Outline) for all the project's parcels as one site.
 - **A state outage no longer stops the nightly update (Nov 30):** when the state's construction-filings site is down, the filings stay as they were and everything else (markets, area figures and the rest) still updates.

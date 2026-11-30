@@ -201,4 +201,23 @@ const T = { ...spec, z, source: 'USGS 3DEP', detail: '1 m lidar', resM: 1 };
   assert.ok(ar.includes('Rings measured from ' + S.center[1].toFixed(5) + ', ' + S.center[0].toFixed(5)), 'rings from the middle of the site, not from the first pick'); assert.ok(ar.includes('The site is 3 parcels together') && ar.includes('measured from the middle of the site'));
   const one = await API.buildHtml('area', { parcels: [cards[0]], center: far, label: 'One' }); assert.ok(one.includes('Rings measured from ' + far[1].toFixed(5)) && !one.includes('parcels together'), 'one parcel: measured from where it was asked, no note'); }
 
+// ---------- four real parcels on the Waller / Harris county line as the card hands them over (exported 2026-11-30): one with no
+// street on the roll (", TX 77484"), one with no values, one with no acreage, counties written three ways ----------
+{ const API = await import('../api/sitereport.js'), { siteLabel, streetOf } = await import('../lib/sitelabel.mjs'), B = await import('../api/building.js');
+  const four = JSON.parse(readFileSync(new URL('./fixtures/real/waller-harris-line-4-parcels.json', import.meta.url), 'utf8'));
+  assert.equal(streetOf(', TX 77484'), '', 'a state and ZIP is not a street'); assert.equal(streetOf('FM 362, TX 77484'), 'FM 362'); assert.equal(streetOf('0 FIELDS STORE RD, WALLER, TX 77484'), '0 FIELDS STORE RD');
+  assert.equal(siteLabel(four), '4 parcels at FM 362', 'named from the first parcel that has a street, never "4 parcels at "'); assert.equal(siteLabel([four[0], four[3]]), '2 parcels near Waller'); assert.equal(siteLabel([four[0]]), '12675');
+  assert.equal(siteLabel([{ propId: 'A', owner: 'ACME LLC' }, { propId: 'B', owner: 'ACME LLC' }]), '2 parcels · ACME LLC'); assert.equal(siteLabel([{ propId: 'A' }, { propId: 'B' }]), '2 parcels');
+  assert.deepEqual(four.map(p => API.toRecord(p).situs), [null, 'FM 362', '0 FIELDS STORE RD', null]);
+  const n = B.normalizeParcel({ SITUS_ADDR: ', TX 77484', PROP_ID: '12675' }, null); assert.equal(n.situs, null, 'the roll\'s ", TX 77484" is no address'); assert.equal(n.situsStreet, null);
+  assert.equal(B.normalizeParcel({ SITUS_ADDR: 'FM 362, TX 77484' }, null).situsStreet, 'FM 362');
+  const h = await API.buildHtml('parcel', { parcels: four, center: [-95.929, 30.078], label: '4 parcels at ' });
+  assert.ok(h.includes('<title>Parcel map · 4 parcels</title>') || />4 parcels</.test(h), 'an old label with a dangling "at" is cleaned'); assert.ok(!/4 parcels at\s*</.test(h) && !h.includes(', TX 77484') && !h.includes('TX, 77484, TX'), 'no stray commas or doubled state and ZIP');
+  assert.ok(h.includes('Waller County, Harris County, TX') && !h.includes('WALLER County') && !h.includes('Harris County, Harris'), 'each county once, in one spelling');
+  assert.ok(h.includes('47.66*') && h.includes('145.67 ac total') && h.includes('No acreage on this record'), 'the parcel with no acreage is measured from its outline and counted in the total');
+  assert.ok(h.includes('Parcel 3 has no appraised value on this record'), 'a parcel left out of the value totals is named');
+  const badges = [...h.matchAll(/font-weight="600" fill="#fff" text-anchor="middle">(\d+)<\/text>/g)].map(m => +m[1]); assert.deepEqual(badges.slice(-4), [1, 2, 3, 4], 'each parcel\'s own page carries its own number (' + badges.join(',') + ')');
+  const many = four.concat(four).concat(four).map((p, i) => ({ ...p, propId: 'P' + i })), hm = await API.buildHtml('parcel', { parcels: many, center: [-95.929, 30.078], label: '12 parcels' });
+  assert.ok(hm.includes('Parcel map · parcels') && hm.includes('Parcel 12 of 12'), 'more than four parcels: the table has its own page'); }
+
 console.log('sitereports ok');
