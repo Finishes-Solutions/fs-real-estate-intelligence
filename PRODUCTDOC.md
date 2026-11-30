@@ -437,6 +437,8 @@ These four are unbranded (no company name), black and white with blue accents, s
 - The parcels are joined the way **Site Plan for All** joins them: overlaps are taken out and gaps of up to 200 ft between them (a road, a ditch, a sliver between county lines) count as part of the site, and the page says so. A parcel more than 200 ft from the rest isn't part of the site: those three reports leave it out and name it on the first page, so run it on its own (the Parcel Map still shows every parcel picked).
 - **Parcel Outline** saves one file with every parcel as its own shape.
 - A pick with no parcel outline (no appraisal record there and no Regrid record fetched yet) is left out, and the card says how many.
+- The report is named from the first parcel that has a street address (**4 parcels at FM 362**); when none has one, by their owner if they share one, else their city. County records for raw land often have no street: the report shows a dash there.
+- In the Parcel Map, a parcel whose record has no acreage is measured from its outline (marked with a star) so the site total covers every parcel, and a parcel with no appraised value is named under the table because the value totals leave it out. With more than four parcels the table gets its own page.
 
 - The green **Export** button on the map opens **New report**, which makes:
   - a **Summary report** (PDF, Excel or web page);
@@ -1192,6 +1194,7 @@ The **?** button at the top right (Data & help; on phones, More → Data sources
 
 ## Recently added
 
+- **Cleaner multi-parcel reports (Nov 30):** reports on several parcels get a proper name, records with no street no longer show stray commas, and the Parcel Map's acreage total covers every parcel.
 - **Reports for several parcels (Nov 17):** pick several parcels, open the **All** tab and make the Parcel Map, Topography, Site Environmental, Area Report and Parcel Outline for all of them as one site.
 - **Real building shapes and unit mix in a traced plan (Nov 14):** an agent tracing a drawing can now give each building its real footprint, its stated floor area and the apartments' unit mix from the drawing's table.
 - **Islands in a traced plan (Nov 13):** when an agent traces a drawing, the landscape islands in the parking and drives are now drawn as islands (curbed and planted), not left as blank ground.

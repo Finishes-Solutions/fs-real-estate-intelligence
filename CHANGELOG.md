@@ -3,6 +3,16 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-11-30
+
+### 1:03 PM CT: Multi-parcel reports: proper names, no stray commas, whole-site acreage (`matthew/vigilant-gates-jr09wi`)
+Fixes from a real four-parcel export on the Waller / Harris county line.
+- **No more "4 parcels at" or ", TX 77484":** some county records have no street for raw land, only a state and ZIP, and the app was showing that as the address and building the report's title from it. A record with no street now shows a dash, the address is no longer repeated ("FM 362, TX 77484, TX, 77484"), and a report on several parcels is named from the first parcel that has a street (**4 parcels at FM 362**), else by their one owner or their city.
+- **Counties listed once:** "WALLER County, HARRIS County, Harris County, TX" now reads "Waller County, Harris County, TX".
+- **Parcel Map totals cover the whole site:** a parcel whose record has no acreage is measured from its outline (marked with a star) and counted, so the four parcels total 145.67 acres instead of 98.01. A parcel with no appraised value is named under the table, since the value totals leave it out.
+- **Parcel Map layout:** the table and **Site at a glance** no longer run off the bottom of the first page with several parcels (the map gives up height; past four parcels the table gets its own page), and each parcel's own page shows its own number on its map (they all said 1).
+- **Topography:** the cross-sections said "Vertical ×0"; they now give the real vertical stretch. The accuracy line no longer says "10 m model" when the source didn't report its resolution.
+
 ## 2026-11-17
 
 ### 1:25 PM CT: Site reports for several parcels at once (`matthew/vigilant-gates-jr09wi`, 4f38237, d43325d)

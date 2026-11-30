@@ -4,6 +4,7 @@
 import { floorsFromHeight, plausibleHeight } from './lib/height.mjs';
 import { joinPieces, partAt, inGeom, offsetGeom, labelPoint, sameSelection, withTileParcel } from './lib/footprint.mjs';
 import { groundClick } from './lib/cardclick.mjs';
+import { siteLabel } from './lib/sitelabel.mjs';
 
 export function initBuildings(ctx) {
   const { map, esc, fmtM, fmtN, F } = ctx, card = document.getElementById('card');
@@ -352,7 +353,7 @@ export function initBuildings(ctx) {
     const fl = F.filter(f => geoms.some(g => inGeom([f.lon, f.lat], g))), loading = list.some(b => b.loading);
     // what the reports are made for: every parcel picked that has an outline, together
     const withOutline = [...uniqP.values()].filter(p => p.geometry?.coordinates?.length), noOutline = list.filter(b => !(b.d?.parcels?.length ? b.d.parcels : [b.parcel || b.rg]).some(p => p?.geometry)).length;
-    const rep = allTarget = !loading && withOutline.length ? { parcels: withOutline, center: list[0].center, label: withOutline.length === 1 ? withOutline[0].situs || '1 parcel' : withOutline.length + ' parcels' + (withOutline.find(p => p.situs) ? ' at ' + withOutline.find(p => p.situs).situs.split(',')[0] : '') } : null;
+    const rep = allTarget = !loading && withOutline.length ? { parcels: withOutline, center: list[0].center, label: siteLabel(withOutline) } : null;
     card.innerHTML = '<div class="top"><div><div class="kicker">Selection</div><h2>' + list.length + ' buildings &amp; parcels</h2><div class="bsub">' + ((matchMedia('(pointer: coarse)').matches ? 'Tap Add to pick more' : 'Shift-click to add more') + ' · up to 20') + '</div></div>' +
       '<button class="x" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
       '<div class="kgrid msum"><div><b>' + (tot('fp') ? fmtN(tot('fp')) : '—') + '</b><span>Footprint sq ft</span></div><div><b>' + (tot('gfa') ? '~' + fmtN(tot('gfa')) : '—') + '</b><span>Est. floor area sq ft</span></div>' +

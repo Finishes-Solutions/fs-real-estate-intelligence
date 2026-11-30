@@ -22,6 +22,8 @@ const withSpending = (tracts, ce) => !ce ? tracts : tracts.map(t => { const x = 
 import { pngDataUrl } from '../lib/reports/png.mjs';
 import { frame } from '../lib/siteplan.mjs';
 import { siteOutline, siteNote } from '../lib/reports/sitering.mjs';
+import { streetOf as street0 } from '../lib/sitelabel.mjs';
+const streetOf = s => street0(s) || null;
 import { NWI, SDA, soilWkt, soilMapQuery, parseSoils, fieldVal, inTexas } from '../lib/env.mjs';
 
 export const KINDS = { parcel: 'Parcel Map', topo: 'Topography', environmental: 'Site Environmental', area: 'Area Report' };
@@ -32,13 +34,14 @@ const firstPt = g => g?.type === 'Polygon' ? g.coordinates[0]?.[0] : g?.type ===
 // the card's parcel record in the report's names
 export function toRecord(p) {
   const acres = num(String(p.area || '').match(/[\d.,]+/)?.[0]) ?? num(p.acres);
-  return { id: p.propId || p.id || '—', owner: p.owner, mail: p.mailing || p.mail, situs: p.situsStreet || (p.situs || '').split(',')[0], city: p.situsCity || p.city, county: p.county, state: p.state || (firstPt(p.geometry) && inTexas(firstPt(p.geometry)) ? 'TX' : null), zip: p.situsZip || p.zip,
+  return { id: p.propId || p.id || '—', owner: p.owner, mail: p.mailing || p.mail, situs: streetOf(p.situsStreet) || streetOf(p.situs), city: p.situsCity || p.city, county: p.county, state: p.state || (firstPt(p.geometry) && inTexas(firstPt(p.geometry)) ? 'TX' : null), zip: p.situsZip || p.zip,
     landUse: p.landUse, zoning: p.zoning, zoningDesc: p.zoningDesc, acres, sqft: acres ? Math.round(acres * 43560) : null, land: num(p.landValue ?? p.land), improv: num(p.improvementValue ?? p.improv), total: num(p.marketValue ?? p.total),
     valueType: p.marketValue != null ? 'Market value' : p.valueType, taxYear: p.taxYear, legal: p.legal, lastSale: p.acquired || p.lastSale, yearBuilt: p.yearBuilt, bldgSf: num(p.buildingSqft ?? p.bldgSf), subdivision: p.subdivision,
     geom: outer(p.geometry) || p.geom || [] };
 }
-const titleOf = (label, recs) => label || recs.map(r => r.situs).filter(Boolean)[0] || 'Selected parcel';
-const areaOf = recs => [...new Set(recs.map(r => r.county).filter(Boolean))].map(c => /county/i.test(c) ? c : c + ' County').join(', ') + (recs[0]?.state ? ', ' + recs[0].state : '');
+// a title never ends in a dangling "at" (a label made from a record with no street)
+const titleOf = (label, recs) => String(label || '').replace(/\s+(at|·)\s*$/i, '').trim() || recs.map(r => r.situs).filter(Boolean)[0] || 'Selected parcel';
+const areaOf = recs => [...new Set(recs.map(r => String(r.county || '').replace(/\s*county$/i, '').trim().toLowerCase()).filter(Boolean))].map(c => c.replace(/\b[a-z]/g, m => m.toUpperCase()) + ' County').join(', ') + (recs[0]?.state ? ', ' + recs[0].state : '');
 const today = () => new Date().toISOString().slice(0, 10);
 const inRingFt = (p, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
 
