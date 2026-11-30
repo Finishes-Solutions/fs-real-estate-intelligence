@@ -2599,6 +2599,7 @@ function checkPlan(plan) {
     const a = a0, b = b0, ks = [a.kind, b.kind];
     if (ks.includes('green') || ks.includes('trail') || ks.includes('lot') || ks.includes('sign') || !(KINDS[a.kind]?.solid || KINDS[b.kind]?.solid)) continue; // (signs below)
     if (ks.includes('building') && ks.includes('pool') || ks.includes('building') && ks.includes('plaza') || ks.includes('pool') && ks.includes('plaza')) continue; // a pool on its deck, against its clubhouse
+    if (ks.includes('canopy') && (ks.includes('drive') || ks.includes('parking') || ks.includes('truck'))) continue; // a canopy is a roof on columns: the lanes and stalls run on under it (a fuel canopy's pump lanes, a grocery's covered pickup stalls)
     if (rectsOverlap(a, b)) issues.push({ id: KINDS[a.kind]?.solid ? a.id : b.id, level: 'bad', text: name(a) + ' overlaps ' + name(b) }); } }
   // a park, lawn or open space under a drive or a building (the park goes red: repair() drops a generated one, never the
   // street). Touching, or a sliver under 2 ft, isn't an overlap; a planted island drawn wholly inside a drive is fine, and
