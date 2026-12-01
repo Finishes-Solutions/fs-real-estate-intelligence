@@ -1815,6 +1815,16 @@ function angLocal(st, r, i) {
   return [[a, va], [a + st.pitch, va], [h + st.pitch, vh], [h, vh]];
 }
 const toPlanOf = e => ([u, v]) => { const q = rot([u, v], e.rot || 0); return [+(e.x + q[0]).toFixed(2), +(e.y + q[1]).toFixed(2)]; };
+// the one-way arrows down an angled piece's aisles (each double row's aisle, and a single row's own side), the way its
+// traffic runs, about every 60 ft: [{ line: [[x, y], [x, y]], color, w }] like onewayMarks
+export function angledArrows(e) {
+  if (!stallAng(e)) return []; const st = angStalls(e), put = toPlanOf(e), out = [], A = st.S.aisle, W = st.n * st.pitch + st.off; if (!st.n || W < 60) return out;
+  const aisles = []; for (let r = 0; r < st.rows.length; r++) { const [y0, y1] = st.rows[r], s = st.aisleAt[r]; if (s > 0 && r + 1 < st.rows.length && st.aisleAt[r + 1] < 0) { aisles.push([(y1 + st.rows[r + 1][0]) / 2, st.flows[r]]); r++; } else if (s > 0 && y1 + A / 2 <= (+e.d) / 2 + A) aisles.push([y1 + A / 2, st.flows[r]]); else if (s < 0) aisles.push([y0 - A / 2, st.flows[r]]); }
+  for (const [v, f] of aisles) { const n = Math.max(1, Math.round((W - 40) / 60));
+    for (let k = 0; k < n; k++) { const u = st.x0 + 20 + (W - 40) * (k + 0.5) / n, tip = [u + f * 5, v];
+      out.push({ line: [put([u - f * 5, v]), put(tip)], color: '#ffffff', w: 0.8 }); for (const sd of [1, -1]) out.push({ line: [put([tip[0] - f * 3.5, v + sd * 3]), put(tip)], color: '#ffffff', w: 0.8 }); } }
+  return out;
+}
 // an angled piece's stalls as parallelograms in plan feet, islands left out: [{ poly, r, i }]
 export function angledStallPolys(e) {
   if (!stallAng(e)) return []; const st = angStalls(e), put = toPlanOf(e), out = [];
@@ -1865,7 +1875,7 @@ function angCaps(e) {
   st.rows.forEach((_, r) => {
     const a = angLocal(st, r, 0), b = angLocal(st, r, st.n - 1), va = a[0][1], vh = a[3][1], L = st.x0, R = st.x0 + st.n * st.pitch + st.off;
     const tri = pts => pts.filter((p, k) => pts.findIndex(q => Math.abs(q[0] - p[0]) < 0.05 && Math.abs(q[1] - p[1]) < 0.05) === k);
-    for (const q of [tri([[L, va], a[0], a[3], [L, vh]]), tri([b[1], [R, va], [R, vh], b[2]])]) if (q.length === 3) { const c = cen(q); out.push({ poly: q.map(put), tree: put([c[0], c[1]]) }); }
+    for (const q of [tri([[L, va], a[0], a[3], [L, vh]]), tri([b[1], [R, va], [R, vh], b[2]])]) if (q.length === 3) { const c = cen(q); out.push({ poly: q.map(put), tree: put([c[0], c[1]]), r: Math.max(5, Math.min(11, distToPoly(c, q) * 2.2)) }); } // (a small tree in a small end triangle: its crown doesn't hide the end stalls, an accessible pair among them)
     for (const i of st.skip) { const q = angLocal(st, r, i), c = cen(q); out.push({ poly: q.map(put), tree: put(c) }); }
   });
   return out;
@@ -3562,7 +3572,7 @@ function detailsOf(plan) {
   for (const e of els) if (e.kind === 'building' && !e.nowalk && !onLot(e) && !(e.use === 'storage' && storageKind(e) === 'drive') && !(e.use === 'fuel' && fuelKind(e) === 'wash')) walks.push({ x: e.x, y: e.y, w: e.w + 16, d: e.d + 16, rot: e.rot, ...(e.form || e.jog || e.poly ? { poly: offsetRing(outline(e), 8) } : {}) }); // the walk follows the building (an L, a U, a stepped front)
   for (const e of els) if (e.kind === 'parking') {
     for (const c of islandsOf(e)) { islands.push({ x: c[0], y: c[1], w: e.sw || STALL.w, d: e.sd || STALL.d, rot: e.rot }); trees.push([c[0], c[1], 12]); }
-    for (const c of capsOf(e)) { islands.push({ poly: c.poly, x: c.tree[0], y: c.tree[1], w: 9, d: 18 }); trees.push([c.tree[0], c.tree[1], 11]); }
+    for (const c of capsOf(e)) { islands.push({ poly: c.poly, x: c.tree[0], y: c.tree[1], w: 9, d: 18 }); trees.push([c.tree[0], c.tree[1], c.r || 11]); }
   }
   for (const e of els) if (isRing(e) || isLoop(e)) { const q = islandOf(e); if (q) islands.push({ poly: q, ...xyOf(q), w: 0, d: 0 }); } // a roundabout's or a drop-off loop's planted island
   const EG = gridIndex(els.filter(e => e.kind !== 'green' && e.kind !== 'trail' && e.kind !== 'fence' && e.kind !== 'lot'), e => boxOfPts(shapeOf(e))), TG = gridIndex(trees, t => [t[0] - t[2], t[1] - t[2], t[0] + t[2], t[1] + t[2]]), PG = gridIndex(patios, q => boxOfPts(q.poly));
