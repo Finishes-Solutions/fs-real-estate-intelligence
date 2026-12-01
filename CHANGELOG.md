@@ -3,6 +3,18 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-12-01
+
+### 11:09 AM CT: Utilities: is the site served, where's the nearest connection, who provides it (Waller first) (`matthew/awesome-euler-i66bg2`, 7ed8418)
+- **On the site:** a property's Utilities row now opens with **Likely served**, **Service nearby**, **No sign of service** or **Not known**, and the reasons: buildings on the appraisal roll, a power line crossing or within 100 ft, a registered water well on the parcel, inside a public water system or a water / sewer service area, a public sewer main within 100 ft. Signs from public records, not a survey.
+- **Nearest water connection:** the public water system the site is in (city, MUD, WSC or subdivision system, CCN or not), or the nearest one and how far it is.
+- **Water wells:** the nearest registered well (use and depth) from the state's driller's reports since 2001; wells on the parcel show under On the site.
+- **Electric utilities** serving the area, linked to their sites (a federal map drawn mostly by county, so it says who serves the area, not the address).
+- **Waller:** in or next to the City of Waller the card says the city supplies water, sewer and gas and keeps its line locations at City Hall (936-372-3880); neither the city nor Waller County publishes water or sewer lines online.
+- **Map:** the layer is now **Power, Water & Sewer Lines, Wells**: water wells as blue dots (hollow once plugged) and water systems' areas as dashed teal outlines with their names.
+- **Fix:** water providers in Waller County were often shown as "no CCN here": the app took Harris County's copy of the state map, which has 4 of Waller County's 56 water CCNs. Both copies are now asked (G & W WSC, Brookshire MWD and others now show).
+- Checked on real Waller parcels (41119 Old Houston Hwy; a 43.6-acre built tract with a well on it) against the live sources, and the card looked at in a browser. Gas lines aren't shown: no public map covers Waller County's.
+
 ## 2026-11-30
 
 ### 5:41 PM CT: H-E-B OFFER pro forma without pads (`matthew/magical-albattani-zexrfq`, 4f8445a)
