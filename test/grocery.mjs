@@ -11,6 +11,8 @@ import * as BT from '../lib/btypes.mjs';
 import { auditPlan } from '../lib/planaudit.mjs';
 import { volumes } from '../lib/mcp/planset.mjs';
 import { build } from '../projects/heb-waller/scripts/heb_site.mjs';
+import * as PS from '../lib/planset.mjs';
+import { fixtureKind } from '../lib/sheets/grocery.mjs';
 
 const base = JSON.parse(fs.readFileSync(new URL('../projects/heb-waller/data/base_plan_533ra1DVy14y.json', import.meta.url))).plan;
 const lay = opt => { const r = applyEdits(base, build(opt), { newId: (() => { let i = 0; return () => 'g' + opt + (i++); })() }); return { r, plan: { ...base, elements: r.elements } }; };
@@ -42,6 +44,9 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   // shops attached to the store share its wall and aren't an overlap
   const shops = els.filter(e => /^Inline shops/.test(e.name || '')); assert.equal(shops.length, { A: 0, B: 1, C: 2, D: 1 }[opt], opt + ': attached shops');
   for (const sh of shops) assert.ok(S.gapBetween(S.outline(sh), S.outline(heb)) < 0.01, opt + ': ' + sh.name + ' is attached to the store');
+  // no parking on a drive (the fuel lot's air / vacuum stalls once sat on the drive in from the main drive)
+  for (const e of els.filter(x => x.kind === 'parking')) { const o = S.outline(e), inner = S.grow(S.signedArea(o) >= 0 ? o : o.slice().reverse(), -1);
+    for (const d of els.filter(x => x.kind === 'drive' && !x.entry && x.note !== 'Drive-thru lane')) assert.ok(!S.rectsOverlap({ poly: inner }, { poly: S.shapeOf(d) }, 0), opt + ': ' + (e.name || e.note || e.id) + ' is not on ' + (d.name || d.id)); }
   // no standalone pad buildings: the only buildings are the store, its attached shops and the fuel store and car wash
   assert.deepEqual(els.filter(e => e.kind === 'building' && e.name !== 'H-E-B' && !/^Inline shops/.test(e.name || '') && e.use !== 'fuel').map(e => e.name), [], opt + ': no pad buildings');
   // H-E-B Fuel keeps its own driveway off FM 362, and no parking sits in the strip between the cross drive and FM 362
@@ -65,6 +70,21 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   assert.ok(d.windows.some(w => w.room === 'rx' && w.side === 'right'), 'the pharmacy drive-thru window on the right side wall');
   for (const [W, D] of [[360, 250], [460, 278], [300, 200]]) { const t = { ...g, W, D, unitGsf: W * D, buildingGsf: W * D }; assert.deepEqual(PD.placeDesign(PD.fallbackDesign(t), t).problems, [], 'a ' + W + ' x ' + D + ' store'); }
 }
+// the plan set draws it as a grocery store: the fixture plan on its own sheet at 1/16", the roof plan next, the tall
+// storefront on the elevations (entry towers with the store's sign, a raised front, the department signs)
+{ const { plan } = lay('A'), types = PD.buildingTypes(plan), g = types.find(t => t.grocery), designs = {};
+  for (const t of types.filter(t => t.supported)) designs[t.id] = PD.placeDesign(PD.fallbackDesign(t), t).design;
+  const sheets = PS.sheetList(plan, { sections: PS.SECTIONS.map(x => x.id), types }), mine = sheets.filter(x => x.typeId === g.id);
+  const fp = mine.find(x => x.kind === 'a-plans'), roof = mine.find(x => x.kind === 'a-roof'), el = mine.find(x => x.kind === 'a-elev');
+  assert.ok(fp && /fixture plan/i.test(fp.title) && roof && el, 'a fixture plan sheet, a roof plan sheet and elevations: ' + mine.map(x => x.number + ' ' + x.kind).join(', '));
+  assert.ok(!sheets.some(x => x.kind === 'a-roof' && !types.find(t => t.id === x.typeId)?.grocery), 'only the grocery store gets a roof plan sheet of its own');
+  const html = PS.setHTML({ plan, types, designs, project: { name: 'H-E-B test' }, client: 'x', county: 'Harris County, Texas', date: 'Dec 1, 2026', drawnBy: 'AI', revisions: [], sheets: [fp, roof, el] });
+  for (const w of ['CHECKOUT LANES', 'SELF CHECKOUT', 'GROCERY AISLES', 'FROZEN', 'WET RACK', 'MEAT &amp; SEAFOOD CASES', 'REACH-IN DOOR CASES', 'PHARMACY COUNTER', 'CLINIC', 'BALER', 'CARTS']) assert.ok(html.includes(w), 'fixture plan shows ' + w);
+  assert.ok(/1\/16&quot;|1\/16"/.test(html), 'the fixture plan at 1/16" or larger');
+  for (const w of ['T.O. ENTRY TOWER', 'T.O. RAISED PARAPET', '>H-E-B<', '>PHARMACY<', '>CURBSIDE<']) assert.ok(html.includes(w), 'elevations show ' + w);
+  // rooms are read by name, so an AI-arranged store still gets its fixtures; prep rooms are not service counters
+  assert.equal(fixtureKind({ name: 'Meat & seafood prep' }), 'prep'); assert.equal(fixtureKind({ name: 'Meat & seafood service' }), 'service'); assert.equal(fixtureKind({ name: 'Walk-in freezers' }), 'walkin');
+  assert.equal(fixtureKind({ name: 'Checkout lanes' }), 'checkout'); assert.equal(fixtureKind({ name: 'Dairy, frozen, beer & wine cases' }), 'reachin'); assert.equal(fixtureKind({ name: 'Office' }), ''); }
 // what counts as a grocery store
 assert.ok(PD.isGrocery({ kind: 'building', use: 'retail', name: 'H-E-B', w: 420, d: 250 }));
 assert.ok(PD.isGrocery({ kind: 'building', use: 'retail', name: 'Kroger Marketplace', w: 400, d: 300 }));
@@ -84,7 +104,8 @@ assert.ok(!PD.isGrocery({ kind: 'building', use: 'retail', name: 'Building A', w
 // Option D: the proposed thoroughfare (a 100 ft ROW traced from the 61 + 25 acre plan) through the site, the store at its
 // corner with FM 362
 { const { plan } = lay('D'), rd = plan.elements.find(e => e.name === 'Proposed thoroughfare (100 ft ROW)');
-  assert.ok(rd && rd.width === 64 && rd.path.length > 20, 'the thoroughfare is drawn along its arc');
+  assert.ok(rd && rd.width === 26 && rd.path.length > 20, 'the thoroughfare is drawn along its arc');
+  assert.equal(plan.elements.filter(e => e.kind === 'drive' && e.width === 26 && e.path?.length > 20).length, 2, 'two roadways'); assert.ok(plan.elements.some(e => e.name === 'Median' && e.island), 'a planted median between them');
   const ring = plan.ring; assert.ok(rd.path.slice(1).every(p => S.inRing(p, ring)), 'the road stays on the site past FM 362');
 }
 

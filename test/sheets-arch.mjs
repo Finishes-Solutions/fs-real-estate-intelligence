@@ -8,7 +8,7 @@ import * as P from '../lib/planset.mjs';
 import * as PD from '../lib/plandesign.mjs';
 import { RENDERERS, wallRuns, sectionCut } from '../lib/sheets/arch.mjs';
 
-const KINDS = ['a-plans', 'a-elev', 'a-section', 'a-sched', 'a-details', 'ls-plan', 'g-code'];
+const KINDS = ['a-plans', 'a-roof', 'a-elev', 'a-section', 'a-sched', 'a-details', 'ls-plan', 'g-code'];
 assert.deepEqual(Object.keys(RENDERERS).sort(), KINDS.slice().sort(), 'a renderer for every architecture kind');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const rowsIn = (html, attr) => [...html.matchAll(new RegExp('<div data-sched="' + attr + '">([\\s\\S]*?)</div>', 'g'))].reduce((a, m) => a + (m[1].match(/<tr><td/g) || []).length, 0);
@@ -45,7 +45,7 @@ function check(ctx, label) {
 
 const all = new Set();
 for (const name of ['retail', 'restaurant', 'townhomes', 'sfr', 'industrial', 'office3', 'medical', 'fuel', 'duplex', 'church', 'shaped']) for (const k of check(ctxFor(name), name)) all.add(k);
-assert.deepEqual([...all].sort(), KINDS.slice().sort(), 'the fixtures cover every kind');
+assert.deepEqual([...all].sort(), KINDS.filter(k => k !== 'a-roof').sort(), 'the fixtures cover every kind (a-roof, a grocery store\'s own roof plan sheet, is in test/grocery.mjs)');
 
 // shaped buildings (an L and a stepped front) are drawn by their outline, not their bounding box
 {

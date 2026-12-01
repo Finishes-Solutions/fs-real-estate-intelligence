@@ -37,6 +37,7 @@ export function build(opt = 'A') {
   // (its east driveway stays: H-E-B Fuel's own way in off FM 362, as at every reference store)
   for (const id of ['einbxf1e', 'eca6ta', 'edy15x', 'e54wwy-q1', 'e54wwy-q2', 'e54wwy-q3', 'e54wwy-q4', 'e54wwy-q5', 'e54wwy-q6']) E.push({ action: 'remove', target: id });
   E.push({ action: 'change', target: 'e6i567', name: 'H-E-B Fuel store' }, { action: 'change', target: 'e777ri', name: 'H-E-B Car Wash' }, { action: 'change', target: 'e54wwy', name: 'H-E-B Fuel canopy' }, { action: 'change', target: 'efdfp9tr', name: 'H-E-B Fuel entrance' });
+  E.push({ action: 'move', target: 'ebzk3v', x: 1852, y: 164, turn: 270 }); // the air / vacuum stalls off the west end of the fuel lot's back lane (the drive in from the main drive comes through there) to its east end
   if (opt === 'D') return optionD(E, { add, row, island, drive, thru, canopy });
 
   // ---------- A, B, C: the store faces FM 362 across its field ----------
@@ -47,7 +48,7 @@ export function build(opt = 'A') {
   const sx = shifted ? 830 : 1060, sx1 = sx + 420;   // the store, 420 x 250 ft = 105,000 sf
   add({ kind: 'building', outline: R(sx, FRONT, sx1, BACK), use: 'retail', floors: 1, sf: 105000, name: 'H-E-B' });
   const doors = [sx + 77, sx + 315];                 // the two entry vestibules (lib/plandesign.mjs groceryDesign)
-  drive([[1528, 42], [1528, 1000]], 30, 'Main drive');
+  drive([[1528, 42], [1528, 886]], 30, 'Main drive'); // (ends at the rear fire lane: no stub past it)
   drive([[612, 960], [612, 42]], 30, 'West drive');   // trucks and cars both, as on the reference sites' side driveways
   drive([[opt === 'A' ? 1015 : 612, Y0 - 25], [1516, Y0 - 25]], 26, 'Cross drive');
   drive([[1528, 163], [1605, 163]], 26, 'Fuel drive');
@@ -74,7 +75,7 @@ export function build(opt = 'A') {
   // pickup: A and B along the store's west wall under a canopy; C (west shops on that end) on the store's west side
   // behind the shops, two rows facing a lane in off the west drive that runs on along the store wall to the truck route
   if (opt !== 'C') { const lx = sx - 45; // the pickup lane
-    drive([[lx, opt === 'A' ? 42 : Y0 - 25], [lx, 1000]], 26, 'Curbside lane');
+    drive([[lx, opt === 'A' ? 42 : Y0 - 25], [lx, 960]], 26, 'Curbside lane'); // (ends at the truck route)
     row(lx - 22, 770, 160, 270, 16, 'Curbside pickup'); row(lx + 22, 770, 160, 90, 16, 'Curbside pickup');
     canopy(lx, 770, 62, 164, 'H-E-B Curbside canopy');
   } else {
@@ -107,12 +108,21 @@ export function build(opt = 'A') {
 // within 1.5 ft), so the centre line is a 1,688 ft radius curve meeting FM 362 at the Owens Rd break (x 1,116) and leaving
 // across the south line about 1,585 ft east of FM 362. Proposed, not built: an assumption until the county / city adopts it.
 export const ROAD = { cx: 2798, cy: 142, r: 1688, half: 50 };
+const CURVED = !!process.env.HEB_CURVED; // Option E's field: the straight 60° rows (HEB_CURVED=1: two curved rows along the road and a field drive, then the straight rows; tried Dec 1, it parked 11 short and ended awkwardly at the storefront)
 export const arcX = (rad, y) => ROAD.cx - Math.sqrt(rad * rad - (y - ROAD.cy) ** 2); // the arc of this radius at sheet y
 const arcPts = (rad, y0, y1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const y = y0 + (y1 - y0) * i / n; return [+arcX(rad, y).toFixed(1), +y.toFixed(1)]; });
 function optionD(E, { add, row, island, drive, thru, canopy }) {
-  const { r, half } = ROAD, yEnd = 1540; // (the road stops just inside the south line: it runs on past it)
-  // the road (by others) in its 100 ft right of way: a 4-lane divided thoroughfare, 64 ft of pavement and median
-  add({ kind: 'drive', path: arcPts(r, 0, yEnd), width: 64, r: 0, name: 'Proposed thoroughfare (100 ft ROW)' });
+  const { r, half } = ROAD, yEnd = 1540; // (the road stops just inside the east line: it runs on past it)
+  // the road (by others) in its 100 ft right of way: a 4-lane divided thoroughfare, two 26 ft roadways either side of a
+  // 12 ft planted median, the median open at the north drive (full access for trucks), closed at the field entrance
+  // (right in, right out)
+  // each roadway runs to where its centre line is 25 ft inside the east line, cut square to the road there (it goes on
+  // past the site); the median has rounded noses at its openings (the field entrance and the north drive, both full access)
+  const yAt = rad => 142 + Math.sqrt(rad * rad - (2798 - 1888) ** 2);
+  add({ kind: 'drive', path: arcPts(r + 19, 0, yAt(r + 19)), width: 26, r: 0, name: 'Proposed thoroughfare (100 ft ROW)' });
+  add({ kind: 'drive', path: arcPts(r - 19, 0, yAt(r - 19)), width: 26, r: 0 });
+  const median = (y0, y1) => { const a = arcPts(r + 6, y0, y1, 12), b = arcPts(r - 6, y0, y1, 12).reverse(), nose = (y, dy) => [[r + 4, 0.6], [r, 1], [r - 4, 0.6]].map(([rad, f]) => [+arcX(rad, y + dy * f).toFixed(1), +(y + dy * f).toFixed(1)]); return a.concat(nose(y1, 6), b, nose(y0, -6).reverse()); };
+  for (const [y0, y1] of [[46, 590], [650, 965], [1035, yAt(r - 6) - 30]]) add({ kind: 'green', outline: median(y0, y1), island: true, name: 'Median' });
   // the H-E-B in the pocket between the road and the east line, its front facing the road across its field (rows run
   // straight out from the storefront, cut off along the road by a perimeter drive in a 25 ft buffer), the two entry
   // vestibules at y 524 and 762 with a walk out from each; shops attached at its north end; curbside pickup under a canopy
@@ -125,20 +135,33 @@ function optionD(E, { add, row, island, drive, thru, canopy }) {
   const pr = r - half - 25 - 15;                                                  // the perimeter drive's centre line
   drive(arcPts(pr, 163, 1000, 16), 30, 'Perimeter drive');
   drive([[arcX(pr, 163), 163], [1605, 163]], 26, 'Cross drive');
-  drive([[arcX(pr, 620) + 10, 620], [arcX(r, 620) + 30, 620]], 30, 'Thoroughfare entrance');
-  drive([[arcX(r, 1000) + 30, 1000], [1863, 1000]], 30, 'North drive and truck entrance');
+  drive([[arcX(pr, 620) + 10, 620], [arcX(r + 19, 620), 620]], 30, 'Thoroughfare entrance'); // (across the median opening: full access)
+  drive([[arcX(r + 19, 1000), 1000], [1863, 1000]], 30, 'North drive and truck entrance'); // (across the median opening: full access)
   drive([[1850, 392], [1850, 1000]], 26, 'Rear fire lane');
   add({ kind: 'drive', outline: R(SX + 252, 620, 1912, 990), name: 'Truck court' });
   // the field: 60° modules (57 ft) from the cross drive to the north drive, each from the perimeter drive's edge to the
   // islands at the fire lane; the accessible stalls in the four beside the two walks
-  const xe = 1503, west = (y0, y1) => Math.max(arcX(pr - 15, y0), arcX(pr - 15, y1)) + 3;
+  const xe = 1503;
   let k = 0;
+  let west = (y0, y1) => Math.max(arcX(pr - 15, y0), arcX(pr - 15, y1)) + 3;
+  if (CURVED) { // two curved double rows along the road (lib/stalls.mjs curveFill), concentric with it from the cross drive to the
+    // north drive, then a curved two-way drive behind them; the straight 60° rows run from that drive to the fire lane
+    const pin = pr - 15, rd = pin - 120 - 13, yAtX = (rad, x) => 142 + Math.sqrt(rad * rad - (2798 - x) ** 2), yTop = Math.min(1000, yAtX(rd, 1530)); // (the field drive ends at the fire lane)
+    // each row's outline: its band (a foot clear of the perimeter drive and of the field drive) between the cross drive and
+    // the north drive or the fire lane, broken for the thoroughfare entrance, which runs on through to the field drive
+    const band = (R1, R2, y0, y1) => { const ys = []; for (let y = y0; y <= y1 + 0.01; y += 6) ys.push(Math.min(y, y1)); const W = ys.map(y => [arcX(R1, y), Math.min(arcX(R2, y), xe), y]).filter(([a, b]) => b - a > 58); return W.length < 3 ? null : W.map(([a, , y]) => [+a.toFixed(1), +y.toFixed(1)]).concat(W.slice().reverse().map(([, b, y]) => [+b.toFixed(1), +y.toFixed(1)])); };
+    for (let j = 0; j < 2; j++) { const rho = pin - 30 - 60 * j; for (const [y0, y1] of [[178, 604], [636, 984]]) { const o = band(rho + 29.5, rho - 29.5 - (j ? 0 : 0.5), y0, y1); if (o) add({ kind: 'parking', path: arcPts(rho, y0 - 10, y1 + 10, 40), outline: o, name: 'Curved parking row' }); } }
+    drive(arcPts(rd, 163, yTop, 30), 26, 'Field drive'); drive([[arcX(pr, 620), 620], [arcX(rd, 620), 620]], 30, 'Thoroughfare entrance (on)');
+    west = (y0, y1) => Math.max(arcX(rd - 13, y0), arcX(rd - 13, y1)) + 3;
+  }
+  {
   const dmod = (y0, ada) => { const xw = west(y0, y0 + M), L = xe - xw; if (L < 100) return; add({ kind: 'parking', x: +((xw + xe) / 2).toFixed(1), y: y0 + M / 2, w: +L.toFixed(1), d: M, turn: 0, angle: 60, flow: k++ % 2 ? -1 : 1, ...(ada ? { ada } : {}) }); island(xe, y0, xe + 12, y0 + M); };
   for (const y of [177, 234, 291, 348, 405]) dmod(y, 0); dmod(462, 5);
   add({ kind: 'plaza', outline: R(west(519, 529), 519, SX, 529), name: 'Pedestrian walk' });
   dmod(529, 5); dmod(586, 0); dmod(643, 0); dmod(700, 5);
   add({ kind: 'plaza', outline: R(west(757, 767), 757, SX, 767), name: 'Pedestrian walk' });
   dmod(767, 5); dmod(824, 0); dmod(881, 0);
+  }
   // curbside along the south wall: a lane from the fire lane to the rear lane, a row each side under the canopy
   drive([[1545, 392], [1863, 392]], 26, 'Curbside lane');
   row(1755, 370, 150, 0, 16, 'Curbside pickup'); row(1755, 414, 150, 180, 16, 'Curbside pickup');

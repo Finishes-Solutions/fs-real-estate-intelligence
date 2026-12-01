@@ -3,6 +3,25 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-12-01
+
+### 1:42 PM CT: Curved parking rows; no parking on a drive in the H-E-B options (`matthew/magical-albattani-zexrfq`, 13bd143)
+- **Curved parking rows:** a parking row can follow a curve: give it the centre line of its aisle and the stalls stand square to it on both sides (or one), wedge-shaped round the bend and a full 9 ft at their narrow end, optionally only inside an outline. They count, stripe, take accessible stalls, draw on the sheet and in CAD, and move and turn like any parking. Agents add them with a typed edit (parking with a path).
+- **H-E-B OFFER:** the fuel lot's air / vacuum stalls moved off the drive in from the main drive (they sat on it in every option); a test now checks no parking sits on a drive. Option E keeps its straight rows (curved rows along the road were tried: they parked 11 short and ended awkwardly at the storefront).
+
+### 12:11 PM CT: Angled accessible stalls, curb returns, the street drawn; H-E-B thoroughfare as a divided road (`matthew/magical-albattani-zexrfq`, d793c4d)
+- **Accessible stalls in angled rows** are angled with the row: a pair and their shared striped aisle take three angled stalls (11 ft, 5 ft, 11 ft across the stripes: van-accessible), a single one and its aisle two. They were square boxes before, and an all-angled lot was charged double for them; now they cost what they do in a square row.
+- **Curb returns:** where two drives meet, the inside corners are rounded (20 ft radius) on the site plan, the sheet and its picture.
+- **Angled rows:** one-way arrows down each aisle the way its traffic runs, and the trees in the row-end triangles sized to them (they no longer hide the end stalls).
+- **Crosswalks:** where a pedestrian walk meets a drive, white crosswalk bars across the drive in line with the walk (the entrance walks across the storefront fire lane).
+- **The street:** the street the site fronts is drawn along the lot line with two lanes, a double yellow centre line, edge lines and its name.
+- **H-E-B OFFER, Option E:** the proposed thoroughfare is a divided road (two 26 ft roadways and a 12 ft planted median, open at the truck entrance); drive stubs past the lanes they meet are trimmed in every option.
+
+### 11:31 AM CT: Grocery stores drawn as grocery stores in plan sets (`matthew/magical-albattani-zexrfq`, 4398ac1)
+- **Floor & fixture plan:** a grocery store's floor plan gets a sheet to itself at 1/16" and is fitted out: checkout lanes and a self-checkout area, numbered grocery and health & beauty aisles with frozen door cases, produce tables and a wet rack, meat, seafood and deli service cases, reach-in dairy and beer cases, the pharmacy counter, clinic and drive-thru, curbside staging racks, receiving racks, dock levelers and the baler, cart corrals. The roof plan moves to the next sheet.
+- **A real grocery front:** the two entries are towers rising about 15 ft above the roof (42 ft) with the store's sign, the front end has a raised parapet with clerestory glass and a canopy along the storefront, with stone base, pilasters and Pharmacy and Curbside signs; the side elevations show the towers, the rear shows dock seals, bumpers and a dock canopy. The elevations print at 1/16" too.
+- **Store layout:** the front band (checkouts and the front aisle) is 40 ft deep and the center store about half the sales floor.
+
 ## 2026-11-30
 
 ### 5:41 PM CT: H-E-B OFFER pro forma without pads (`matthew/magical-albattani-zexrfq`, 4f8445a)
