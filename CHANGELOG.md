@@ -5,7 +5,7 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
-### 12:11 PM CT: Angled accessible stalls, curb returns, the street drawn; H-E-B thoroughfare as a divided road (`matthew/magical-albattani-zexrfq`, COMMIT)
+### 12:11 PM CT: Angled accessible stalls, curb returns, the street drawn; H-E-B thoroughfare as a divided road (`matthew/magical-albattani-zexrfq`, d793c4d)
 - **Accessible stalls in angled rows** are angled with the row: a pair and their shared striped aisle take three angled stalls (11 ft, 5 ft, 11 ft across the stripes: van-accessible), a single one and its aisle two. They were square boxes before, and an all-angled lot was charged double for them; now they cost what they do in a square row.
 - **Curb returns:** where two drives meet, the inside corners are rounded (20 ft radius) on the site plan, the sheet and its picture.
 - **The street:** the street the site fronts is drawn along the lot line with two lanes, a double yellow centre line, edge lines and its name.
