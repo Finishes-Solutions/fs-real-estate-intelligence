@@ -31,7 +31,7 @@ export function turned(plan, deg) {
 // pieces ({ kind: 'drive', poly, curbReturn: true }) drawn and curbed with the drives. Straight runs of drive centre
 // lines (path and width, 20 ft and wider) only; entrances (they have their own returns) and drive-thru lanes left out.
 export function curbReturns(els, r = 20) {
-  const segs = []; els.filter(e => e.kind === 'drive' && Array.isArray(e.path) && e.path.length > 1 && (e.width || 0) >= 20 && !e.entry && e.note !== 'Drive-thru lane' && !e.emergency).forEach((e, id) => {
+  const segs = [], islands = els.filter(e => e.island).map(e => S.outline(e)); els.filter(e => e.kind === 'drive' && Array.isArray(e.path) && e.path.length > 1 && (e.width || 0) >= 20 && !e.entry && e.note !== 'Drive-thru lane' && !e.emergency).forEach((e, id) => {
     for (let i = 0; i + 1 < e.path.length; i++) { const a = e.path[i], b = e.path[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 8) segs.push({ id, a, b, L, u: [(b[0] - a[0]) / L, (b[1] - a[1]) / L], w: e.width }); } });
   const out = [], dot = (p, q) => p[0] * q[0] + p[1] * q[1], add = (p, q, t = 1) => [p[0] + q[0] * t, p[1] + q[1] * t];
   for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
@@ -40,11 +40,16 @@ export function curbReturns(els, r = 20) {
     if (tA < -B.w / 2 - 2 || tA > A.L + B.w / 2 + 2 || tB < -A.w / 2 - 2 || tB > B.L + A.w / 2 + 2) continue;
     const P = add(A.a, A.u, tA), sinv = Math.abs(cr);
     for (const sa of [1, -1]) for (const sb of [1, -1]) { // A running on from P toward sa uA, B toward sb uB: the corner between them
-      const runA = sa > 0 ? A.L - tA : tA, runB = sb > 0 ? B.L - tB : tB; if (runA < B.w / 2 / sinv + r * 0.6 || runB < A.w / 2 / sinv + r * 0.6) continue;
       const da = [A.u[0] * sa, A.u[1] * sa], db = [B.u[0] * sb, B.u[1] * sb], C = add(add(P, da, (B.w / 2) / sinv), db, (A.w / 2) / sinv); // where the two curb lines meet
-      const phi = Math.acos(Math.max(-1, Math.min(1, dot(da, db)))), t = r / Math.tan(phi / 2), T1 = add(C, da, t), T2 = add(C, db, t), pts = [C, T1];
+      const phi = Math.acos(Math.max(-1, Math.min(1, dot(da, db)))), t = Math.min(r / Math.tan(phi / 2), 32), runA = sa > 0 ? A.L - tA : tA, runB = sb > 0 ? B.L - tB : tB;
+      if (runA < (B.w / 2) / sinv + t + 1 || runB < (A.w / 2) / sinv + t + 1) continue; // (the whole return on both drives: no hook past a drive's end)
+      const T1 = add(C, da, t), T2 = add(C, db, t), pts = [C, T1];
       for (let k = 1; k < 10; k++) { const s = k / 10, m = (1 - s) * (1 - s), n = 2 * s * (1 - s), q = s * s; pts.push([m * T1[0] + n * C[0] + q * T2[0], m * T1[1] + n * C[1] + q * T2[1]]); }
-      pts.push(T2); out.push({ kind: 'drive', poly: pts, curbReturn: true, id: 'cr' + out.length });
+      pts.push(T2);
+      // not into a median gap or over an island: a corner that would reach a third drive's paving or a planted island is left square
+      const mid = pts[5], hitsDrive = segs.some(X => X.id !== A.id && X.id !== B.id && [mid, T1, T2].some(p => { const v = [p[0] - X.a[0], p[1] - X.a[1]], s0 = Math.max(0, Math.min(X.L, dot(v, X.u))); return Math.hypot(v[0] - X.u[0] * s0, v[1] - X.u[1] * s0) < X.w / 2 - 0.5; }));
+      if (hitsDrive || islands.some(o => [mid, C].some(p => S.inRing(p, o)))) continue;
+      out.push({ kind: 'drive', poly: pts, curbReturn: true, id: 'cr' + out.length });
     }
   }
   return out;

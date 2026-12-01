@@ -114,10 +114,13 @@ function optionD(E, { add, row, island, drive, thru, canopy }) {
   // the road (by others) in its 100 ft right of way: a 4-lane divided thoroughfare, two 26 ft roadways either side of a
   // 12 ft planted median, the median open at the north drive (full access for trucks), closed at the field entrance
   // (right in, right out)
-  add({ kind: 'drive', path: arcPts(r + 19, 0, yEnd), width: 26, r: 0, name: 'Proposed thoroughfare (100 ft ROW)' });
-  add({ kind: 'drive', path: arcPts(r - 19, 0, yEnd), width: 26, r: 0 });
-  add({ kind: 'drive', path: [[+arcX(r + 19, 1510).toFixed(1), 1510], [+arcX(r - 19, 1510).toFixed(1), 1510]], width: 26, r: 0 }); // (the roadways joined where the drawing stops: the road runs on off the site)
-  for (const [y0, y1] of [[40, 965], [1035, 1480]]) add({ kind: 'green', outline: arcPts(r + 6, y0, y1, 12).concat(arcPts(r - 6, y0, y1, 12).reverse()), island: true, name: 'Median' });
+  // each roadway runs to where its centre line is 25 ft inside the east line, cut square to the road there (it goes on
+  // past the site); the median has rounded noses at its openings (the field entrance and the north drive, both full access)
+  const yAt = rad => 142 + Math.sqrt(rad * rad - (2798 - 1888) ** 2);
+  add({ kind: 'drive', path: arcPts(r + 19, 0, yAt(r + 19)), width: 26, r: 0, name: 'Proposed thoroughfare (100 ft ROW)' });
+  add({ kind: 'drive', path: arcPts(r - 19, 0, yAt(r - 19)), width: 26, r: 0 });
+  const median = (y0, y1) => { const a = arcPts(r + 6, y0, y1, 12), b = arcPts(r - 6, y0, y1, 12).reverse(), nose = (y, dy) => [[r + 4, 0.6], [r, 1], [r - 4, 0.6]].map(([rad, f]) => [+arcX(rad, y + dy * f).toFixed(1), +(y + dy * f).toFixed(1)]); return a.concat(nose(y1, 6), b, nose(y0, -6).reverse()); };
+  for (const [y0, y1] of [[46, 590], [650, 965], [1035, yAt(r - 6) - 30]]) add({ kind: 'green', outline: median(y0, y1), island: true, name: 'Median' });
   // the H-E-B in the pocket between the road and the east line, its front facing the road across its field (rows run
   // straight out from the storefront, cut off along the road by a perimeter drive in a 25 ft buffer), the two entry
   // vestibules at y 524 and 762 with a walk out from each; shops attached at its north end; curbside pickup under a canopy
@@ -130,7 +133,7 @@ function optionD(E, { add, row, island, drive, thru, canopy }) {
   const pr = r - half - 25 - 15;                                                  // the perimeter drive's centre line
   drive(arcPts(pr, 163, 1000, 16), 30, 'Perimeter drive');
   drive([[arcX(pr, 163), 163], [1605, 163]], 26, 'Cross drive');
-  drive([[arcX(pr, 620) + 10, 620], [arcX(r - 19, 620), 620]], 30, 'Thoroughfare entrance');
+  drive([[arcX(pr, 620) + 10, 620], [arcX(r + 19, 620), 620]], 30, 'Thoroughfare entrance'); // (across the median opening: full access)
   drive([[arcX(r + 19, 1000), 1000], [1863, 1000]], 30, 'North drive and truck entrance'); // (across the median opening: full access)
   drive([[1850, 392], [1850, 1000]], 26, 'Rear fire lane');
   add({ kind: 'drive', outline: R(SX + 252, 620, 1912, 990), name: 'Truck court' });
