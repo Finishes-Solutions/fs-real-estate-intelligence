@@ -55,7 +55,7 @@ export function initSite(ctx) {
     el.innerHTML = '<div class="lt">Site</div><dl>' +
       row('Flood zone', flood, 'FEMA flood maps') + row('Traffic', traffic, 'TxDOT traffic counts') + row('Crime nearby', crime, 'Houston Police NIBRS') +
       row('Districts', [water, tirz && 'Tax increment zone: ' + tirz, ds.opportunityZone === true ? 'Federal Opportunity Zone' : ''].filter(Boolean).join('<br>'), 'TCEQ, City of Houston, CDFI Fund') +
-      (ctx.renderUtilities ? row('Utilities', '<span class="util-slot"></span>', 'OpenStreetMap, PUC Texas, City of Houston') : '') +
+      (ctx.renderUtilities ? row('Utilities', '<span class="util-slot"></span>', 'OpenStreetMap, PUC Texas, TWDB, EIA, City of Houston') : '') +
       row('School district', schools, 'US Census') + row('Transit', tr && !tr.error && tr.stops != null ? fmtN(tr.stops) + ' METRO bus stop' + (tr.stops === 1 ? '' : 's') + ' within 400 m' : '', 'Houston METRO') +
       row('Environmental', env1 && env1 + envList, 'EPA ECHO') + row('Alcohol sales here', bars && bars + '<br><span class="sc">Mixed beverage gross receipts, last 12 months</span>', 'Texas Comptroller') +
       econRows(area, parcel) + '</dl>' +

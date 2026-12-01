@@ -197,7 +197,7 @@ r = await call('terrain', K); clean(r, 'terrain');
 assert.match(r.text, /Site measured: Parcel at 24600 KATY FWY \(APN 412345\)/); assert.match(r.text, /falls about [\d.]+ ft toward the south-east/); assert.match(r.text, /Share of the site by slope: 0–2% [\d.]+%, 2–5%/); assert.match(r.text, /USGS 3DEP \(1 m lidar\)/);
 assert.ok(!seen.some(s => s.includes('open-meteo')), 'no Open-Meteo');
 r = await call('environmental', K); clean(r, 'environmental'); assert.match(r.text, /Leaking petroleum storage tank \(TCEQ LPST\) \(within 0.5 mi\): 1/); assert.match(r.text, /CORNER STORE #4/); assert.match(r.text, /Katy fine sandy loam/); assert.match(r.text, /not a Phase I/);
-r = await call('utilities', K); clean(r, 'utilities'); assert.match(r.text, /138 kV transmission line \(CenterPoint Energy\)/); assert.match(r.text, /Water service area: City Of Katy \(CCN 10511\)/); assert.match(r.text, /ODbL/);
+r = await call('utilities', K); clean(r, 'utilities'); assert.match(r.text, /138 kV transmission line \(CenterPoint Energy\)/); assert.match(r.text, /Water service area: City of Katy \(CCN 10511\)/); assert.match(r.text, /ODbL/);
 r = await call('traffic_counts', K); clean(r, 'traffic_counts'); assert.match(r.text, /I-10: 250,000/); assert.match(r.text, /Grand Pkwy: 31,000/); assert.match(r.text, /TxDOT file of 2025-12-31/);
 r = await call('demographics', K); clean(r, 'demographics'); assert.match(r.text, /## 1 mi[\s\S]*## 3 mi[\s\S]*## 5 mi/); assert.match(r.text, /Median household income \(approx\.\): \$/); assert.match(r.text, /Households by income/); assert.match(r.text, /ACS 20\d\d–20\d\d/);
 r = await call('demographics', { county: 'Waller' }); assert.match(r.text, /## Waller County/); assert.match(r.text, /Population: [\d,]+/);

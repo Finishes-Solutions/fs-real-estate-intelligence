@@ -25,6 +25,18 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 - **Floor & fixture plan:** a grocery store's floor plan gets a sheet to itself at 1/16" and is fitted out: checkout lanes and a self-checkout area, numbered grocery and health & beauty aisles with frozen door cases, produce tables and a wet rack, meat, seafood and deli service cases, reach-in dairy and beer cases, the pharmacy counter, clinic and drive-thru, curbside staging racks, receiving racks, dock levelers and the baler, cart corrals. The roof plan moves to the next sheet.
 - **A real grocery front:** the two entries are towers rising about 15 ft above the roof (42 ft) with the store's sign, the front end has a raised parapet with clerestory glass and a canopy along the storefront, with stone base, pilasters and Pharmacy and Curbside signs; the side elevations show the towers, the rear shows dock seals, bumpers and a dock canopy. The elevations print at 1/16" too.
 - **Store layout:** the front band (checkouts and the front aisle) is 40 ft deep and the center store about half the sales floor.
+### 2:19 PM CT: Test fix: the statewide filings test on the 1st of a month (`matthew/awesome-euler-i66bg2`, bdc8d92)
+- **Nothing changes in the app or the nightly update.** The statewide filings test failed on the first day of each month: it counted the current month, while the nightly update stops at yesterday, as it should. The test now checks against the same cut-off, and new tests cover the first and last days of a month, the new year and leap-year February.
+
+### 11:09 AM CT: Utilities: is the site served, where's the nearest connection, who provides it (Waller first) (`matthew/awesome-euler-i66bg2`, 7ed8418)
+- **On the site:** a property's Utilities row now opens with **Likely served**, **Service nearby**, **No sign of service** or **Not known**, and the reasons: buildings on the appraisal roll, a power line crossing or within 100 ft, a registered water well on the parcel, inside a public water system or a water / sewer service area, a public sewer main within 100 ft. Signs from public records, not a survey.
+- **Nearest water connection:** the public water system the site is in (city, MUD, WSC or subdivision system, CCN or not), or the nearest one and how far it is.
+- **Water wells:** the nearest registered well (use and depth) from the state's driller's reports since 2001; wells on the parcel show under On the site.
+- **Electric utilities** serving the area, linked to their sites (a federal map drawn mostly by county, so it says who serves the area, not the address).
+- **Waller:** in or next to the City of Waller the card says the city supplies water, sewer and gas and keeps its line locations at City Hall (936-372-3880); neither the city nor Waller County publishes water or sewer lines online.
+- **Map:** the layer is now **Power, Water & Sewer Lines, Wells**: water wells as blue dots (hollow once plugged) and water systems' areas as dashed teal outlines with their names.
+- **Fix:** water providers in Waller County were often shown as "no CCN here": the app took Harris County's copy of the state map, which has 4 of Waller County's 56 water CCNs. Both copies are now asked (G & W WSC, Brookshire MWD and others now show).
+- Checked on real Waller parcels (41119 Old Houston Hwy; a 43.6-acre built tract with a well on it) against the live sources, and the card looked at in a browser. Gas lines aren't shown: no public map covers Waller County's.
 
 ## 2026-11-30
 
