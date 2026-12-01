@@ -21,6 +21,7 @@ import * as ASK from './lib/planask.mjs';
 import * as K from './lib/planpick.mjs';
 import * as MAP from './lib/planmap.mjs';
 import * as T from './lib/sitetools.mjs';
+import * as ZN from './lib/sitezones.mjs';
 import { netRules, codeRules, chainsOf, streetRules } from './lib/streetnet.mjs';
 import * as SE from './lib/streetedit.mjs';
 import * as SNm from './lib/streetnames.mjs';
@@ -713,7 +714,7 @@ export function initSitePlan(ctx) {
   const sels = () => { const pl = ed && PL(); if (!pl || !ed.sel) return []; const V = T.viewOf(pl), ok = id => { const e = pl.elements.find(x => x.id === id); return !!e && T.editable(V, e); }; return ed.multi?.length > 1 && ed.multi.includes(ed.sel) ? ed.multi.filter(ok) : ok(ed.sel) ? [ed.sel] : []; };
   const pickOne = id => { ed.sel = id; ed.multi = []; };
   // a layout's pieces with the plan's own easements: they're site constraints you drew, not part of any one layout
-  const withKeepouts = (els, cur) => clone(els.filter(e => e.kind !== 'keepout').concat((cur || []).filter(e => e.kind === 'keepout')));
+  const withKeepouts = (els, cur) => clone(els.filter(e => !ZN.isEngineArea(e)).concat((cur || []).filter(ZN.isEngineArea))); // (and its use zones: lib/sitezones.mjs)
 
   // ---------- map layers ----------
   // Drawn bottom to top: the ground (lawn, paving, pieces, stalls), the setback, the trees, the site boundary over them
@@ -789,6 +790,10 @@ export function initSitePlan(ctx) {
     add({ id: 'fs-sp-ko', type: 'fill', source: SRC, filter: kind('keepout'), paint: { 'fill-color': Ln.keepout, 'fill-opacity': ['case', sel1, .22, .12] } });
     if (mp.hasImage(hatch)) add({ id: 'fs-sp-koh', type: 'fill', source: SRC, filter: kind('keepout'), paint: { 'fill-pattern': hatch, 'fill-opacity': .9 } });
     add({ id: 'fs-sp-kol', type: 'line', source: SRC, filter: kind('keepout'), paint: { 'line-color': Ln.keepout, 'line-width': 1.6, 'line-dasharray': [3, 2] } });
+    // use zones drawn by hand: a light tint of the use's colour and a dashed outline in it (lib/sitezones.mjs)
+    const zuC = ['match', ['get', 'zu'], ...Object.entries(ZN.ZONE_TINT).flat(), '#888'];
+    add({ id: 'fs-sp-uz', type: 'fill', source: SRC, filter: kind('usezone'), paint: { 'fill-color': zuC, 'fill-opacity': ['case', sel1, .2, .1] } });
+    add({ id: 'fs-sp-uzl', type: 'line', source: SRC, filter: kind('usezone'), paint: { 'line-color': zuC, 'line-width': ['case', sel1, 2.6, 1.8], 'line-dasharray': [5, 3] } });
     add({ id: 'fs-sp-roadrow', type: 'line', source: SRC, filter: kind('roadrow'), paint: { 'line-color': '#8a8f88', 'line-width': 1.2, 'line-dasharray': [4, 3] } }); // a proposed road's right of way
     add({ id: 'fs-sp-pl', type: 'line', source: SRC, filter: kind('pline'), paint: { 'line-color': Ln.parcel, 'line-width': 1, 'line-dasharray': [4, 3], 'line-opacity': .8 } });
     add({ id: 'fs-sp-sb', type: 'line', source: SRC, filter: kind('setback'), paint: { 'line-color': Ln.setback, 'line-width': 1.3, 'line-dasharray': [3, 2] } });
@@ -1067,7 +1072,7 @@ export function initSitePlan(ctx) {
   const ftAt = (pl, lngLat) => SP.frame(pl.origin).toFt([lngLat.lng, lngLat.lat]);
   const SHAPEABLE = ['building', 'plaza', 'green', 'pond', 'court', 'pool', 'patio', 'play', 'garage', 'parking']; // pieces whose outline can be edited point by point
   const faceted = e => !!e.poly && (e.poly.length <= 16 || ['building', 'garage', 'parking'].includes(e.kind)); // a drawn or reshaped outline (its faces can be dragged), not a pond's natural curve (that scales)
-  const ORDER = ['sign', 'trash', 'foodtruck', 'patio', 'building', 'garage', 'pool', 'court', 'play', 'plaza', 'canopy', 'tanks', 'pond', 'keepout', 'fence', 'drive', 'truck', 'parking', 'field', 'trail', 'green']; // small pieces over what they sit on; house lots are lines, never picked
+  const ORDER = ['sign', 'trash', 'foodtruck', 'patio', 'building', 'garage', 'pool', 'court', 'play', 'plaza', 'canopy', 'tanks', 'pond', 'keepout', 'fence', 'drive', 'truck', 'parking', 'field', 'trail', 'green', 'usezone']; // small pieces over what they sit on; house lots are lines, never picked
   // what's under the pointer: the selected piece's nearest handle (a finger gets more room than a mouse), else the piece
   // (plan pieces in feet, turned or not: never map tiles). A face bar is caught only along the bar as drawn, and a
   // handle the pointer is merely near gives way to another piece it's on, so a click meant for a neighbour picks it.
@@ -1423,7 +1428,7 @@ export function initSitePlan(ctx) {
   function finishMeasure() { const M = ed?.meas; if (!M) return; M.pts = dedupe(M.pts); if (M.pts.length >= (M.kind === 'area' ? 3 : 2)) M.done = true; drawD(); paintMode(); }
   // Draw an area (lawn, plaza, pond, an easement) or a line (a drive, a walk) point by point, like the site's outline
   function startDrawPiece(kind) {
-    const pl = PL(); if (!pl || pl.ring.length < 3) return; if (!ed.editing) { ctx.toast('Turn on Edit to draw.'); return; }
+    const pl = PL(); if (!pl || pl.ring.length < 3) return; if (!inLayoutStage()) { ctx.toast('The plan is changed in the Layout stage.'); return; } if (!ed.editing) ed.editing = true; // (drawing is editing)
     const L = T.LINE_KINDS.find(x => x[0] === kind), A = T.AREA_KINDS.find(x => x[0] === kind); if (!L && !A) return;
     ed.mode = 'drawpiece'; ed.dp = { kind, line: !!L, width: L ? L[2] : 0, label: (L || A)[1] }; ed.draft = []; ed.cursor = null; pickOne(null); ed.shape = null; closePops(); draw(); panel();
   }
@@ -1433,7 +1438,7 @@ export function initSitePlan(ctx) {
     const e = D.line ? T.linePiece(pl, D.kind, pts, uid(), D.width) : T.areaPiece(pl, D.kind, pts, uid());
     change(x => { x.elements.push(e); makeRoom(e); }); // one undo step; parking under a drawn drive, pond or plaza gives way (an easement leaves it, flagged)
     ed.mode = null; ed.dp = null; ed.draft = []; ed.cursor = null; pickOne(e.id); draw(); panel();
-    ctx.toast((e.name || D.label) + ' added.' + (e.road ? ' Build Layouts or Re-fit Plan lays the land on each side out with it as the street.' : e.kind === 'keepout' ? ' Anything built or paved on it shows as a problem; Re-fit Plan lays the rest out around it.' : ''));
+    ctx.toast((e.name || D.label) + ' added.' + (e.kind === 'usezone' ? ' Pick its use in the panel; Build Layouts lays each zone out with its own use.' : e.road ? ' Build Layouts or Re-fit Plan lays the land on each side out with it as the street.' : e.kind === 'keepout' ? ' Anything built or paved on it shows as a problem; Re-fit Plan lays the rest out around it.' : ''));
   }
   // the drawing line, the measurement and the street edge under the pointer (fs-sp-d), on their own: the pointer moving
   // redraws only these, never the plan
@@ -1512,7 +1517,7 @@ export function initSitePlan(ctx) {
     else if (id === 'edit') setEditing(!ed.editing);
     else if ((id === 'add' || id === 'area' || id === 'line') && !inLayoutStage()) ctx.toast('The plan is changed in the Layout stage.');
     else if (id === 'add') { if (popKind === 'add') closePops(); else openPop('add', b || strip.querySelector('[data-tool="add"]')); }
-    else if (id === 'area' || id === 'line') { if (ed.mode === 'drawpiece' && ed.dp?.line === (id === 'line')) { leaveMode(); return; } openPop(id, b); }
+    else if (id === 'area' || id === 'line') { if (ed.mode === 'drawpiece' && ed.dp?.line === (id === 'line')) { leaveMode(); return; } if (!ed.editing) ed.editing = true; openPop(id, b); }
     else if (id === 'dist') startMeasure('dist'); else if (id === 'marea') startMeasure('area');
     else if (id === 'fit') planFit(); else if (id === 'fitsel') fitSel();
     else if (id === 'grid') toggleGrid();
@@ -1526,7 +1531,7 @@ export function initSitePlan(ctx) {
     if (!ed) return; const pl = PL(), has = !!pl?.elements.length, ring = pl?.ring.length >= 3, V = T.viewOf(pl), m = ed.mode;
     const state = {
       select: [!ed.editing && !m, ring ? '' : 'Draw the site first'], edit: [!!ed.editing, ring && has ? '' : 'Lay something out first'], add: [popKind === 'add', ring ? '' : 'Draw the site first'],
-      area: [m === 'drawpiece' && !ed.dp?.line, !ring ? 'Draw the site first' : ed.editing ? '' : 'Turn on Edit to draw'], line: [m === 'drawpiece' && !!ed.dp?.line, !ring ? 'Draw the site first' : ed.editing ? '' : 'Turn on Edit to draw'],
+      area: [m === 'drawpiece' && !ed.dp?.line, !ring ? 'Draw the site first' : ''], line: [m === 'drawpiece' && !!ed.dp?.line, !ring ? 'Draw the site first' : ''], // (drawing turns Edit on: use zones, roads and easements go on an empty site, before any layout)
       dist: [m === 'measure' && ed.meas?.kind === 'dist', ring ? '' : 'Draw the site first'], marea: [m === 'measure' && ed.meas?.kind === 'area', ring ? '' : 'Draw the site first'],
       fit: [null, ring ? '' : 'Draw the site first'], fitsel: [null, sels().length ? '' : 'Select a piece first'],
       grid: [!!V.grid, ring ? '' : 'Draw the site first'], layers: [popKind === 'layers', ring ? '' : 'Draw the site first'], more: [strip.classList.contains('open'), ''],
@@ -2334,7 +2339,7 @@ export function initSitePlan(ctx) {
   // settings): the question sits at the top of the panel, with Replace my edits, Save my edits as a new option first
   // (then replace), or Cancel. Replacing is one undo step, as always.
   function askReplace(go) {
-    const pl = PL(); if (!pl || !pl.elements.length || !dirty(pl)) { go(); return; }
+    const pl = PL(); if (!pl || !pl.elements.some(e => !ZN.isEngineArea(e)) || !dirty(pl)) { go(); return; } // (only easements, roads or use zones drawn: they stay on the plan through any layout, so nothing to lose)
     ed.confirm = { go }; panel(); const el = card.querySelector('#spConfirm'), top = card.querySelector(':scope>.top'); if (!el) return;
     const d = el.getBoundingClientRect().top - (top ? top.getBoundingClientRect().bottom : card.getBoundingClientRect().top) - 8; if (d < 0 || d > card.clientHeight * 0.5) card.scrollTop += d; // just under the header
     el.querySelector('button')?.focus({ preventScroll: true });
@@ -2888,7 +2893,7 @@ export function initSitePlan(ctx) {
     const n = (k, label, v, o = {}) => fld(label, numCtl((o.id ? 'id="' + o.id + '" ' : '') + (o.min != null ? 'min="' + o.min + '" ' : '') + (o.max ? 'max="' + o.max + '" ' : '') + 'data-e="' + k + '"', v, o.step || 1, o.unit || ''), o.tip ? { tip: o.tip } : {});
     const turnF = () => n('rot', 'Turn', turnVal(e), { id: 'spTurn', unit: '°', tip: 'Any number of degrees. The arrows step 1°; with Shift, 15°.' }); // typed degrees, any number (52.5 too: nothing checks it against the arrows' 1° step)
     const pick = (attr, label, opts, v, wide) => fld(label, selCtl(attr, opts, v), { wide });
-    return '<div class="lt">' + esc(SP.KINDS[e.kind]?.label || e.kind) + (free && e.kind !== 'keepout' ? (SP.isRing(e) ? ' · roundabout' : SP.isLoop(e) ? ' · drop-off loop' : T.isEntrance(e) ? (e.blvd ? ' · boulevard entrance' : ' · entrance') : SHAPEABLE.includes(e.kind) && !['pond', 'green', 'pool'].includes(e.kind) ? ' · custom shape' : e.path ? ' · route' : ' · curved') : '') + '</div><div class="rnote sp-1l" id="spRead"></div>' + selCustom(e) +
+    return '<div class="lt">' + esc(SP.KINDS[e.kind]?.label || e.kind) + (free && e.kind !== 'keepout' && e.kind !== 'usezone' ? (SP.isRing(e) ? ' · roundabout' : SP.isLoop(e) ? ' · drop-off loop' : T.isEntrance(e) ? (e.blvd ? ' · boulevard entrance' : ' · entrance') : SHAPEABLE.includes(e.kind) && !['pond', 'green', 'pool'].includes(e.kind) ? ' · custom shape' : e.path ? ' · route' : ' · curved') : '') + '</div><div class="rnote sp-1l" id="spRead"></div>' + selCustom(e) +
       '<fieldset class="sp-fs"' + (ed.editing ? '' : ' disabled') + '>' +
       '<div class="sp-acts"><button type="button" class="btn sm" id="spRot" title="Shift+R turns it the other way">' + (T.isEntrance(e) ? 'Turn 15°' : 'Turn 90°') + '</button>' + (e.kind === 'building' && !['sfr', 'townhomes', 'duplex'].includes(e.use || prog.use) ? '<button type="button" class="btn sm" id="spLoop" title="A one-way loop with a planted island between the building and the nearest drive">Add Drop-off Loop</button>' : '') + ((SHAPEABLE.includes(e.kind) || T.routeable(e)) && !SP.isRing(e) ? '<button type="button" class="btn sm" id="spShape" aria-pressed="' + (ed.shape === e.id) + '" title="' + (T.routeable(e) ? 'Bend it: drag its points along the drive; a blue + adds a point; double-click a point to remove it' : 'Drag its points or its faces; drag a blue + to add a point; double-click a point to remove it. Hold Shift for whole feet and square corners.') + '">' + (ed.shape === e.id ? 'Done Shaping' : 'Edit Shape') + '</button>' : '') +
         (T.isEntrance(e) && !e.blvd ? '<button type="button" class="btn sm" id="spBlvd" title="Two lanes and a planted median in from where its mouth is, square to the street (Settings › Entrance sets the widths and the sign)">Make It a Boulevard</button>' : '') +
@@ -2902,6 +2907,7 @@ export function initSitePlan(ctx) {
           pick('data-form="1"', 'Building shape', e.poly ? [['custom', 'Custom outline'], ...FORMS] : FORMS, e.poly ? 'custom' : e.form || 'bar') + (e.form === 'tower' && !e.poly ? n('podium', 'Podium floors', e.podium || 2, { min: 1, max: 6 }) : '') : '') +
         (e.kind === 'court' && !e.poly && !e.shape ? pick('data-sport="1"', 'Sport', Object.entries(SP.SPORTS).map(([k, v]) => [k, v.label]), SP.courtSport(e)) + n('courts', 'Courts', SP.courtGrid(e).n, { min: 1, max: 16 }) : '') +
         (e.kind === 'garage' ? n('levels', 'Levels', e.levels || 4, { min: 1, max: 12 }) : '') +
+        (e.kind === 'usezone' ? pick('data-zuse="1"', 'Use', ZN.ZONE_USES, e.use || 'retail', true) + (ZN.ZONE_LABEL[e.use] && !['open', 'future'].includes(e.use) ? fld(['multifamily', 'townhomes', 'sfr'].includes(e.use) ? 'Units (blank: as many as fit)' : 'Floor area (blank: as many as fit)', numCtl('data-zn="1" min="0"', ['multifamily', 'townhomes', 'sfr'].includes(e.use) ? e.units || '' : e.gfa || '', ['multifamily', 'townhomes', 'sfr'].includes(e.use) ? 1 : 500, ['multifamily', 'townhomes', 'sfr'].includes(e.use) ? '' : 'sf')) : '') : '') +
         (e.kind === 'canopy' ? pick('data-pumps="1"', 'Pumps', SP.PUMPS.map(k => [String(k), k + ' · ' + 2 * k + ' fueling positions']), String(e.pumps || 8)) + pick('data-prows="1"', 'Rows', [['1', '1 row'], ['2', '2 rows'], ['3', '3 rows']], String(e.rows || 2)) + pick('data-pisl="1"', 'Pump islands', ISLANDS, e.islands === 'across' ? 'across' : 'along') : '') +
         (['pond', 'pool', 'green', 'plaza', 'court'].includes(e.kind) ? pick('data-shape="1"', 'Shape', [['organic', 'Natural curves'], ['rounded', 'Rounded rectangle'], ['square', 'Rectangle']], e.poly ? 'organic' : e.shape === 'round' ? 'rounded' : 'square') : '') +
         (T.isEntrance(e) && (e.blvd || PL() && SP.entryParts(PL(), e).length) ? pick('data-signs="1"', 'Monument signs', [['median', 'In the median'], ['both', 'Both corners'], ['one', 'One corner'], ['none', 'None']], (g => !g.length ? 'none' : g[0].want || (g.some(x => x.sign === 'median') ? 'median' : g.length > 1 ? 'both' : 'one'))(SP.entryParts(PL(), e).filter(x => x.kind === 'sign'))) : '') +
@@ -3040,6 +3046,8 @@ export function initSitePlan(ctx) {
       ri.addEventListener('input', () => { if (!ri._sh) return; const v = +ri.value; if (v !== ri._was && Math.abs(v - ri._was) <= 1 + 1e-6) { ri.value = T.turnStep(ri._was, v > ri._was); ri._was = +ri.value; } }); }
     card.querySelector('#spStallDir')?.addEventListener('click', () => stallDir(e));
     card.querySelector('#spFaceB')?.addEventListener('click', () => faceB(e));
+    card.querySelector('[data-zuse]')?.addEventListener('change', ev => { const u = ev.target.value, was = e.use; change(() => { e.use = u; delete e.units; delete e.gfa; if (!e.name || new RegExp('^' + (ZN.ZONE_LABEL[was] || '').replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + ' zone( \\d+)?$').test(e.name)) e.name = ZN.ZONE_LABEL[u] + ' zone'; }); draw(); panel(); });
+    card.querySelector('[data-zn]')?.addEventListener('change', ev => { const v = Math.max(0, Math.round(+ev.target.value || 0)), homes = ['multifamily', 'townhomes', 'sfr'].includes(e.use); change(() => { delete e.units; delete e.gfa; if (v > 0) e[homes ? 'units' : 'gfa'] = v; }); });
     card.querySelector('[data-sport]')?.addEventListener('change', ev => { change(() => { const n = SP.courtGrid(e).n, sp = ev.target.value, [w, d] = SP.courtSize(sp, n); e.sport = sp; e.courts = n; e.w = w; e.d = d; if (!e.name || /court/i.test(e.name)) e.name = SP.SPORTS[sp].label + (n > 1 ? ' courts' : ' court'); e.pinned = true; }); refitSoon(); });
     card.querySelector('[data-shape]')?.addEventListener('change', ev => { change(() => { SP.reshape(e, ev.target.value); e.pinned = true; }); refitSoon(); });
     const up1 = card.querySelector('#spUnpin'); if (up1) up1.onclick = () => change(() => { delete e.pinned; });
@@ -3116,7 +3124,7 @@ export function initSitePlan(ctx) {
   // the scenarios A, B and C: the one on the map from its own layouts, the others laid out in the background (the
   // worker) once for each set of settings; every figure pooled as lib/guardrails.mjs bestByScenario says
   const scen = new Map(); let scenT = 0, scenOn = '';
-  const scenKey = pl => RUN.hash(JSON.stringify([pl.ring, pl.front, pl.streets, pl.program, pl.setbacks, pl.zoning, { ...(pl.params || {}), guard: { ...(pl.params?.guard || {}), scenario: null } }, pl.jur, (pl.elements || []).filter(e => e.kind === 'keepout')]));
+  const scenKey = pl => RUN.hash(JSON.stringify([pl.ring, pl.front, pl.streets, pl.program, pl.setbacks, pl.zoning, { ...(pl.params || {}), guard: { ...(pl.params?.guard || {}), scenario: null } }, pl.jur, (pl.elements || []).filter(ZN.isEngineArea)]));
   function scenarios(pl) {
     if (!GON(pl)) return null;
     const k = scenKey(pl), cur = G.settingsOf(pl).scenario; let S0 = scen.get(k);
@@ -3885,7 +3893,7 @@ export function initSitePlan(ctx) {
     const n = numOf(ed.variants[i]); ctx.toast('The AI recommends ' + n + (failing ? ', though it doesn’t pass every check' : '') + '.', { action: { label: 'Use it', run: () => { const j = ed?.variants?.findIndex(v => v.key === k); if (j >= 0) askReplace(() => useVariant(j)); } } });
   }
   // easements on the plan go into every layout run: the layouts keep off them and carry them along
-  const koOpts = pl => { const ko = (pl?.elements || []).filter(e => e.kind === 'keepout'); return ko.length ? { keepout: clone(ko) } : {}; };
+  const koOpts = pl => { const ko = (pl?.elements || []).filter(ZN.isEngineArea); return ko.length ? { keepout: clone(ko) } : {}; }; // easements, proposed roads and use zones
   // ---------- a run: one build (or idea, more layouts, review, change) at a time, shown and cancellable ----------
   // ed.run = { kind, steps, step, label, t0, ctl, token, src }: lives on the editor, not the page, so a redraw of the
   // panel (Trees, a setting) never loses it. Every await checks live(run) before using what came back; Cancel aborts the

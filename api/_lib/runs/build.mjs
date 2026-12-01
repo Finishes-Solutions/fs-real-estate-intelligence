@@ -112,7 +112,7 @@ export async function step(job, d, ctx) {
     const st0 = d.strategy?.settings || {}; let params0 = RUN.fillParams({ ...(pl.params || {}), ...(st0.streets ? { streets: st0.streets } : {}), ...(d.strategy?.buildings?.form ? { form: d.strategy.buildings.form } : {}) }, { ask });
     if (np.form) params0 = { ...(params0 || pl.params || {}), form: np.form };
     at(2 + o0);
-    const ko = (pl.elements || []).filter(e => e.kind === 'keepout'), koOpts = ko.length ? { keepout: clone(ko) } : {}, wb = BR.wordsBrief(ask);
+    const ko = (pl.elements || []).filter(e => e.kind === 'keepout' || e.kind === 'usezone'), koOpts = ko.length ? { keepout: clone(ko) } : {}, wb = BR.wordsBrief(ask);
     const parcelOpts = (I.parts?.length > 1 && (I.perParcel || np.parcels)) ? { parcels: I.parts, perParcel: true } : {};
     const plan = { ...pl, setbacks: d.setbacks, ...(params0 ? { params: params0 } : {}) };
     let out = []; try { out = laid(plan, prog, { ...L.layout, deeper: true, ...koOpts, ...(wb ? { brief: wb } : {}), ...parcelOpts }); } catch (e) { d.layoutError = e.message; }
