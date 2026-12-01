@@ -140,6 +140,12 @@ Fixes from a real four-parcel export on the Waller / Harris county line.
 
 ### 1:15 AM CT: Research: where to get appraisal rolls and tax rates for the seven counties (`matthew/more-data-sources`, docs only)
 - No change to the app. A new note lists the official sources for each county's appraisal roll and every taxing unit's tax rates, what each one contains, and which counties need a public records request (Waller, Austin, Montgomery). It's the plan for adding property tax estimates.
+## 2026-11-13
+
+### 4:47 PM CT: New visits start on the default screen; a refresh still keeps your place (`c09e3f1`)
+- **Opening REI fresh no longer drops you on the last site:** a new tab or window, or launching the installed app, now opens on the default map screen.
+- **Refreshing keeps your place:** reloading the page in the same tab still comes back to the same map view, property card, site plan or project.
+- The last-visited screen that older versions saved on your computer is cleared the first time you open this version.
 
 ## 2026-11-09
 
