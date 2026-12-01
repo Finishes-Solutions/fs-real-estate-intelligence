@@ -44,6 +44,9 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   // shops attached to the store share its wall and aren't an overlap
   const shops = els.filter(e => /^Inline shops/.test(e.name || '')); assert.equal(shops.length, { A: 0, B: 1, C: 2, D: 1 }[opt], opt + ': attached shops');
   for (const sh of shops) assert.ok(S.gapBetween(S.outline(sh), S.outline(heb)) < 0.01, opt + ': ' + sh.name + ' is attached to the store');
+  // no parking on a drive (the fuel lot's air / vacuum stalls once sat on the drive in from the main drive)
+  for (const e of els.filter(x => x.kind === 'parking')) { const o = S.outline(e), inner = S.grow(S.signedArea(o) >= 0 ? o : o.slice().reverse(), -1);
+    for (const d of els.filter(x => x.kind === 'drive' && !x.entry && x.note !== 'Drive-thru lane')) assert.ok(!S.rectsOverlap({ poly: inner }, { poly: S.shapeOf(d) }, 0), opt + ': ' + (e.name || e.note || e.id) + ' is not on ' + (d.name || d.id)); }
   // no standalone pad buildings: the only buildings are the store, its attached shops and the fuel store and car wash
   assert.deepEqual(els.filter(e => e.kind === 'building' && e.name !== 'H-E-B' && !/^Inline shops/.test(e.name || '') && e.use !== 'fuel').map(e => e.name), [], opt + ': no pad buildings');
   // H-E-B Fuel keeps its own driveway off FM 362, and no parking sits in the strip between the cross drive and FM 362

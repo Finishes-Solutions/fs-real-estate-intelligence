@@ -37,6 +37,7 @@ export function build(opt = 'A') {
   // (its east driveway stays: H-E-B Fuel's own way in off FM 362, as at every reference store)
   for (const id of ['einbxf1e', 'eca6ta', 'edy15x', 'e54wwy-q1', 'e54wwy-q2', 'e54wwy-q3', 'e54wwy-q4', 'e54wwy-q5', 'e54wwy-q6']) E.push({ action: 'remove', target: id });
   E.push({ action: 'change', target: 'e6i567', name: 'H-E-B Fuel store' }, { action: 'change', target: 'e777ri', name: 'H-E-B Car Wash' }, { action: 'change', target: 'e54wwy', name: 'H-E-B Fuel canopy' }, { action: 'change', target: 'efdfp9tr', name: 'H-E-B Fuel entrance' });
+  E.push({ action: 'move', target: 'ebzk3v', x: 1852, y: 164, turn: 270 }); // the air / vacuum stalls off the west end of the fuel lot's back lane (the drive in from the main drive comes through there) to its east end
   if (opt === 'D') return optionD(E, { add, row, island, drive, thru, canopy });
 
   // ---------- A, B, C: the store faces FM 362 across its field ----------
