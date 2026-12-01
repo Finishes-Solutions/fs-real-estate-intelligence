@@ -5,6 +5,9 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
+### 2:19 PM CT: Test fix: the statewide filings test on the 1st of a month (`matthew/awesome-euler-i66bg2`, bdc8d92)
+- **Nothing changes in the app or the nightly update.** The statewide filings test failed on the first day of each month: it counted the current month, while the nightly update stops at yesterday, as it should. The test now checks against the same cut-off, and new tests cover the first and last days of a month, the new year and leap-year February.
+
 ### 11:09 AM CT: Utilities: is the site served, where's the nearest connection, who provides it (Waller first) (`matthew/awesome-euler-i66bg2`, 7ed8418)
 - **On the site:** a property's Utilities row now opens with **Likely served**, **Service nearby**, **No sign of service** or **Not known**, and the reasons: buildings on the appraisal roll, a power line crossing or within 100 ft, a registered water well on the parcel, inside a public water system or a water / sewer service area, a public sewer main within 100 ft. Signs from public records, not a survey.
 - **Nearest water connection:** the public water system the site is in (city, MUD, WSC or subdivision system, CCN or not), or the nearest one and how far it is.
