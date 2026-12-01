@@ -5,6 +5,12 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
+### 12:11 PM CT: Angled accessible stalls, curb returns, the street drawn; H-E-B thoroughfare as a divided road (`matthew/magical-albattani-zexrfq`, COMMIT)
+- **Accessible stalls in angled rows** are angled with the row: a pair and their shared striped aisle take three angled stalls (11 ft, 5 ft, 11 ft across the stripes: van-accessible), a single one and its aisle two. They were square boxes before, and an all-angled lot was charged double for them; now they cost what they do in a square row.
+- **Curb returns:** where two drives meet, the inside corners are rounded (20 ft radius) on the site plan, the sheet and its picture.
+- **The street:** the street the site fronts is drawn along the lot line with two lanes, a double yellow centre line, edge lines and its name.
+- **H-E-B OFFER, Option E:** the proposed thoroughfare is a divided road (two 26 ft roadways and a 12 ft planted median, open at the truck entrance); drive stubs past the lanes they meet are trimmed in every option.
+
 ### 11:31 AM CT: Grocery stores drawn as grocery stores in plan sets (`matthew/magical-albattani-zexrfq`, 4398ac1)
 - **Floor & fixture plan:** a grocery store's floor plan gets a sheet to itself at 1/16" and is fitted out: checkout lanes and a self-checkout area, numbered grocery and health & beauty aisles with frozen door cases, produce tables and a wet rack, meat, seafood and deli service cases, reach-in dairy and beer cases, the pharmacy counter, clinic and drive-thru, curbside staging racks, receiving racks, dock levelers and the baler, cart corrals. The roof plan moves to the next sheet.
 - **A real grocery front:** the two entries are towers rising about 15 ft above the roof (42 ft) with the store's sign, the front end has a raised parapet with clerestory glass and a canopy along the storefront, with stone base, pilasters and Pharmacy and Curbside signs; the side elevations show the towers, the rear shows dock seals, bumpers and a dock canopy. The elevations print at 1/16" too.

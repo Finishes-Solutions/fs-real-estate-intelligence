@@ -101,7 +101,8 @@ assert.ok(!PD.isGrocery({ kind: 'building', use: 'retail', name: 'Building A', w
 // Option D: the proposed thoroughfare (a 100 ft ROW traced from the 61 + 25 acre plan) through the site, the store at its
 // corner with FM 362
 { const { plan } = lay('D'), rd = plan.elements.find(e => e.name === 'Proposed thoroughfare (100 ft ROW)');
-  assert.ok(rd && rd.width === 64 && rd.path.length > 20, 'the thoroughfare is drawn along its arc');
+  assert.ok(rd && rd.width === 26 && rd.path.length > 20, 'the thoroughfare is drawn along its arc');
+  assert.equal(plan.elements.filter(e => e.kind === 'drive' && e.width === 26 && e.path?.length > 20).length, 2, 'two roadways'); assert.ok(plan.elements.some(e => e.name === 'Median' && e.island), 'a planted median between them');
   const ring = plan.ring; assert.ok(rd.path.slice(1).every(p => S.inRing(p, ring)), 'the road stays on the site past FM 362');
 }
 

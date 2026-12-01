@@ -47,7 +47,7 @@ export function build(opt = 'A') {
   const sx = shifted ? 830 : 1060, sx1 = sx + 420;   // the store, 420 x 250 ft = 105,000 sf
   add({ kind: 'building', outline: R(sx, FRONT, sx1, BACK), use: 'retail', floors: 1, sf: 105000, name: 'H-E-B' });
   const doors = [sx + 77, sx + 315];                 // the two entry vestibules (lib/plandesign.mjs groceryDesign)
-  drive([[1528, 42], [1528, 1000]], 30, 'Main drive');
+  drive([[1528, 42], [1528, 886]], 30, 'Main drive'); // (ends at the rear fire lane: no stub past it)
   drive([[612, 960], [612, 42]], 30, 'West drive');   // trucks and cars both, as on the reference sites' side driveways
   drive([[opt === 'A' ? 1015 : 612, Y0 - 25], [1516, Y0 - 25]], 26, 'Cross drive');
   drive([[1528, 163], [1605, 163]], 26, 'Fuel drive');
@@ -74,7 +74,7 @@ export function build(opt = 'A') {
   // pickup: A and B along the store's west wall under a canopy; C (west shops on that end) on the store's west side
   // behind the shops, two rows facing a lane in off the west drive that runs on along the store wall to the truck route
   if (opt !== 'C') { const lx = sx - 45; // the pickup lane
-    drive([[lx, opt === 'A' ? 42 : Y0 - 25], [lx, 1000]], 26, 'Curbside lane');
+    drive([[lx, opt === 'A' ? 42 : Y0 - 25], [lx, 960]], 26, 'Curbside lane'); // (ends at the truck route)
     row(lx - 22, 770, 160, 270, 16, 'Curbside pickup'); row(lx + 22, 770, 160, 90, 16, 'Curbside pickup');
     canopy(lx, 770, 62, 164, 'H-E-B Curbside canopy');
   } else {
@@ -110,9 +110,14 @@ export const ROAD = { cx: 2798, cy: 142, r: 1688, half: 50 };
 export const arcX = (rad, y) => ROAD.cx - Math.sqrt(rad * rad - (y - ROAD.cy) ** 2); // the arc of this radius at sheet y
 const arcPts = (rad, y0, y1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const y = y0 + (y1 - y0) * i / n; return [+arcX(rad, y).toFixed(1), +y.toFixed(1)]; });
 function optionD(E, { add, row, island, drive, thru, canopy }) {
-  const { r, half } = ROAD, yEnd = 1540; // (the road stops just inside the south line: it runs on past it)
-  // the road (by others) in its 100 ft right of way: a 4-lane divided thoroughfare, 64 ft of pavement and median
-  add({ kind: 'drive', path: arcPts(r, 0, yEnd), width: 64, r: 0, name: 'Proposed thoroughfare (100 ft ROW)' });
+  const { r, half } = ROAD, yEnd = 1540; // (the road stops just inside the east line: it runs on past it)
+  // the road (by others) in its 100 ft right of way: a 4-lane divided thoroughfare, two 26 ft roadways either side of a
+  // 12 ft planted median, the median open at the north drive (full access for trucks), closed at the field entrance
+  // (right in, right out)
+  add({ kind: 'drive', path: arcPts(r + 19, 0, yEnd), width: 26, r: 0, name: 'Proposed thoroughfare (100 ft ROW)' });
+  add({ kind: 'drive', path: arcPts(r - 19, 0, yEnd), width: 26, r: 0 });
+  add({ kind: 'drive', path: [[+arcX(r + 19, 1510).toFixed(1), 1510], [+arcX(r - 19, 1510).toFixed(1), 1510]], width: 26, r: 0 }); // (the roadways joined where the drawing stops: the road runs on off the site)
+  for (const [y0, y1] of [[40, 965], [1035, 1480]]) add({ kind: 'green', outline: arcPts(r + 6, y0, y1, 12).concat(arcPts(r - 6, y0, y1, 12).reverse()), island: true, name: 'Median' });
   // the H-E-B in the pocket between the road and the east line, its front facing the road across its field (rows run
   // straight out from the storefront, cut off along the road by a perimeter drive in a 25 ft buffer), the two entry
   // vestibules at y 524 and 762 with a walk out from each; shops attached at its north end; curbside pickup under a canopy
@@ -125,8 +130,8 @@ function optionD(E, { add, row, island, drive, thru, canopy }) {
   const pr = r - half - 25 - 15;                                                  // the perimeter drive's centre line
   drive(arcPts(pr, 163, 1000, 16), 30, 'Perimeter drive');
   drive([[arcX(pr, 163), 163], [1605, 163]], 26, 'Cross drive');
-  drive([[arcX(pr, 620) + 10, 620], [arcX(r, 620) + 30, 620]], 30, 'Thoroughfare entrance');
-  drive([[arcX(r, 1000) + 30, 1000], [1863, 1000]], 30, 'North drive and truck entrance');
+  drive([[arcX(pr, 620) + 10, 620], [arcX(r - 19, 620), 620]], 30, 'Thoroughfare entrance');
+  drive([[arcX(r + 19, 1000), 1000], [1863, 1000]], 30, 'North drive and truck entrance'); // (across the median opening: full access)
   drive([[1850, 392], [1850, 1000]], 26, 'Rear fire lane');
   add({ kind: 'drive', outline: R(SX + 252, 620, 1912, 990), name: 'Truck court' });
   // the field: 60° modules (57 ft) from the cross drive to the north drive, each from the perimeter drive's edge to the
