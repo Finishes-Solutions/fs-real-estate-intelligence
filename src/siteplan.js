@@ -683,9 +683,9 @@ export function initSitePlan(ctx) {
     const pl = PL(), from = back ? ed.undo : ed.redo, to = back ? ed.redo : ed.undo; if (!pl || !from.length) { if (say) ctx.toast(back ? 'Nothing to undo.' : 'Nothing to redo.'); return; }
     const top = from[from.length - 1], full = !!top._full; // Clear and start over: the whole option, its last build included (SP.undoState)
     if (full && ed.run) { ctx.toast(WAIT + '.'); return; } // a build under way would land on the layouts coming back
-    to.push(full ? { _full: SP.undoState(pl) } : snapshot()); from.pop();
+    to.push(full ? { _full: SP.undoState(pl) } : top.others ? { ...snapshot(), others: othersOf(P(), pl) } : snapshot()); from.pop();
     if (full) { SP.restoreState(pl, top._full); stopPending(); freshRun(); delete ed.buildOpen; restoreRun(pl); }
-    else { Object.assign(pl, top); for (const k of ['pf', 'parcels', 'parcel']) if (pl[k] == null) delete pl[k]; }
+    else { const { others, ...st } = top; Object.assign(pl, st); for (const k of ['pf', 'parcels', 'parcel']) if (pl[k] == null) delete pl[k]; if (others) restoreOthers(P(), others); } // (a change of parcels: the other options and the project's parcels too)
     syncStale(pl);
     if (ed.run) ed.pickedByUser = true; if (ed.sel && !pl.elements.some(e => e.id === ed.sel)) ed.sel = null; ed.multi = (ed.multi || []).filter(id => pl.elements.some(e => e.id === id));
     save(P()); draw(); panel(); refreshFin();
@@ -1319,11 +1319,33 @@ export function initSitePlan(ctx) {
     x.elements.forEach(e => { [e.x, e.y] = to([e.x, e.y]); if (e.path) e.path = e.path.map(to); if (e.poly) e.poly = e.poly.map(to); if (e.cl) e.cl = e.cl.map(to); if (e.curve?.path) e.curve = { ...e.curve, path: e.curve.path.map(to) }; if (e.road?.path) e.road = { ...e.road, path: e.road.path.map(to) }; });
     x.origin = b.origin; x.ring = b.ring; x.src = src; x.front = null; x.frontGuess = true; x.streets = []; x.streetsSet = false; x.zones = []; // the layout's zone lines were drawn on the old outline
   }
+  // an option's site merged again from its parcels (keys: every parcel it lists, ones with no county outline included, so a
+  // change of parcels never drops them; the outline is made from the ones with an outline) -> false when none has one
+  function refitParcels(x, keys, b) {
+    const p = P(), recs = keys.map(k => p.parcels.find(r => r.key === k)).filter(Boolean), geo = recs.filter(r => r.geometry);
+    b = b || siteOf(geo); if (!b) return false;
+    reorigin(x, b, geo.length > 1 ? 'parcels' : 'parcel'); x.parcels = recs.map(r => r.key); x.parcel = geo[0].key; x.elements = x.elements.filter(e => !e.gap).concat(gapPieces(b, x));
+    return true;
+  }
+  // the parts of the project a change of parcels can reach beyond the open option (lib/project.mjs spreadParcels): its
+  // parcel list and the other options' sites, for Undo
+  const SITE_STATE = ['origin', 'ring', 'src', 'parcels', 'parcel', 'front', 'frontGuess', 'streets', 'streetsSet', 'zones', 'elements', 'stale', 'updated'];
+  const othersOf = (p, pl) => clone({ parcels: p.parcels, plans: p.plans.filter(x => x !== pl).map(x => Object.fromEntries([['id', x.id], ...SITE_STATE.map(k => [k, x[k] ?? null])])) });
+  function restoreOthers(p, st) {
+    p.parcels = clone(st.parcels);
+    for (const s of st.plans) { const x = p.plans.find(y => y.id === s.id); if (!x) continue; for (const k of SITE_STATE) { if (s[k] == null && ['parcels', 'parcel', 'stale'].includes(k)) delete x[k]; else x[k] = clone(s[k]); } }
+  }
   function setParcels(keys) {
-    const p = P(), recs = keys.map(k => p.parcels.find(x => x.key === k)).filter(r => r?.geometry), b = siteOf(recs);
+    const p = P(), geo = keys.map(k => p.parcels.find(x => x.key === k)).filter(r => r?.geometry), b = siteOf(geo);
     if (!b) { ctx.toast('Those parcels have no outline to plan on.'); return; }
-    const pl = PL(); change(x => { reorigin(x, b, recs.length > 1 ? 'parcels' : 'parcel'); x.parcels = recs.map(r => r.key); x.parcel = recs[0].key; x.elements = x.elements.filter(e => !e.gap).concat(gapPieces(b, x)); });
-    if (b.pieces > 1) ctx.toast('Some parcels are more than ' + SP.BRIDGE_FT + ' ft from the rest, so they’re left out of the site.');
+    // one site for the whole project: the change goes to every option on it and to the project's parcels (a parcel taken
+    // out isn't brought back by a new option, an agent's plan or the study), with one Undo for all of it
+    const pl = PL(), before = PJ.optionKeys(pl), others = othersOf(p, pl); let spread = null;
+    change(x => { refitParcels(x, keys, b); spread = PJ.spreadParcels(p, x, before, PJ.optionKeys(x), { refit: (o, k) => { if (!refitParcels(o, k)) return false; if (o.elements.length) o.stale = 'site'; o.updated = new Date().toISOString(); return true; } }); });
+    const top = ed.undo[ed.undo.length - 1]; if (top && spread && (spread.changed.length || spread.dropped.length)) top.others = others;
+    const nm = ids => ids.map(id => p.plans.find(y => y.id === id)?.name).filter(Boolean).join(', ');
+    if (spread?.changed.length || spread?.kept.length) ctx.toast((spread.changed.length ? 'Also changed in ' + nm(spread.changed) + ' (the same site).' : '') + (spread.kept.length ? ' ' + nm(spread.kept) + ' kept ' + (spread.kept.length === 1 ? 'its' : 'their') + ' only parcel.' : ''), { action: { label: 'Undo', run: () => { if (ed && ed.undo[ed.undo.length - 1] === top) undo(true); } } });
+    else if (b.pieces > 1) ctx.toast('Some parcels are more than ' + SP.BRIDGE_FT + ' ft from the rest, so they’re left out of the site.');
     else if (b.strips.some(s => s.road)) ctx.toast('The road between the parcels is in the site as a no-build area; the other gaps between them are filled in as site.');
     else if (b.strips.length) ctx.toast('The gaps between the parcels are filled in as part of the site.');
     map.once('idle', () => PL() === pl && detectFront(pl));

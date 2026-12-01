@@ -37,6 +37,11 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 - **Map:** the layer is now **Power, Water & Sewer Lines, Wells**: water wells as blue dots (hollow once plugged) and water systems' areas as dashed teal outlines with their names.
 - **Fix:** water providers in Waller County were often shown as "no CCN here": the app took Harris County's copy of the state map, which has 4 of Waller County's 56 water CCNs. Both copies are now asked (G & W WSC, Brookshire MWD and others now show).
 - Checked on real Waller parcels (41119 Old Houston Hwy; a 43.6-acre built tract with a well on it) against the live sources, and the card looked at in a browser. Gas lines aren't shown: no public map covers Waller County's.
+### 1:51 PM CT: One site for all of a project's options (`fix/site-parcels`, 43bdc93, 47a58b0, e202075)
+- **Taking a parcel out goes everywhere:** removing a parcel from a site in one option now removes it from every option that has it and from the project, so it no longer comes back when a new option is made, an agent lays out a plan in the project or the feasibility study prices the land. An option on that parcel alone keeps it.
+- **Adding a parcel:** it joins every option that was on the same parcels; an option laid out on part of the site on purpose keeps its part, and a drawn outline stays as drawn. One Undo puts all of it back, and a message names the other options that changed.
+- **No-outline parcels kept:** adding or taking out a parcel no longer silently drops the parcels the county has no outline for.
+- **Agents:** a plan taken from a project option, edited and saved back keeps that option's parcels instead of getting every parcel of the project.
 
 ## 2026-11-30
 
