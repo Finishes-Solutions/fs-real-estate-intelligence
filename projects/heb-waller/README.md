@@ -33,7 +33,7 @@ developed acres at the Waller guardrail). Live plans: B `mfXPKAFjB5K7`, C `UTSqZ
 |---|---|
 | `out/HEB_Waller_Option_{A,B,C}_Site_Plan.pdf`, `out/HEB_Waller_Option_D_Thoroughfare_Site_Plan.pdf` | The live site plan sheets, 24 x 36 |
 | `out/option_{A,B,C,D}_angled_preview.png` | The layouts drawn locally |
-| `out/HEB_Waller_Option_A_Store_Sheets_Preview.pdf` | 12 sheets of Option A drawn with the new grocery design (C-101, A-101/201/301/601, S-101, M-101, P-101, E-201, FP-201, LS-101, G-003): rule-based design, rendered locally |
+| `out/HEB_Waller_Store_Sheets_Preview.pdf` | The store's architecture sheets as the plan set now draws them (A-101 floor & fixture plan at 1/16", A-111 roof plan, A-201 elevations with the entry towers, A-301 sections, A-601 schedules): rule-based design, rendered locally, Dec 1 |
 | `out/HEB_Waller_Pricing_ProForma.xlsx` | H-E-B budget, returns for options B-E (no pads), sensitivity, program; live formulas, every input with low / base / high and its source |
 | `data/option_*.edits.json` | The typed edits that make each option from the base plan (sent to `plan_edit`) |
 | `data/base_plan_533ra1DVy14y.json` | The engine's fuel-station plan for the tract that every option starts from (terrain left out) |

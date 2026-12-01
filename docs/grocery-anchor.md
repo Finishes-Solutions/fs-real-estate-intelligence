@@ -50,6 +50,15 @@ stalls pinned to the modules beside them.
   with a drive-thru window (front right), produce / center store / general merchandise, meat, deli and dairy along the
   back, prep rooms, walk-in coolers and freezers, receiving with three dock doors (back left), offices, break room.
   Occupancy M, sprinklered. Before Nov 30 a 105,000 sf "retail" building was drawn as 12 tenant bays.
+- **Plan set drawings** (`lib/sheets/grocery.mjs`, used by `lib/sheets/arch.mjs`): the floor plan is a fixture plan on its own sheet
+  (A-1xx, 1/16" for a 420 ft store; the roof plan on A-11x), rooms read by name so an AI-arranged store still gets them:
+  checkout lanes on a 7'-6" pitch and a self-checkout pod, gondolas 4'-6" deep on a 13 ft pitch with 12 ft power aisles (the
+  last rows frozen door cases), produce tables 4' x 8' and a wet rack, 4 ft service cases, reach-in door cases, pharmacy
+  counter and clinic, curbside racks, receiving racks, dock levelers and baler, cart corrals. The front elevation: entry
+  towers at each vestibule 15 ft above the parapet (42 ft) with the store's sign, a raised front-end parapet (33 ft) with
+  clerestory glass, a canopy at 15 ft, stone wainscot and pilasters, Pharmacy and Curbside signs; sides show the towers
+  behind the wall; the rear, dock seals, bumpers and a dock canopy. The rule-based store's front band is 40 ft deep and the
+  center store about half the sales floor.
 - **The typed editor** (`lib/siteedit.mjs`, `plan_edit`): angled parking (`angle` 60 / 45, `flow`), drive-thru lanes
   (`lane: 'drive-thru'`), rows that hold the accessible stalls (`ada`: `lib/siteplan.mjs` accessible fills them first, at
   their end nearest a building); canopies over drives and stalls, and buildings sharing a wall, are not overlaps.

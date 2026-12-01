@@ -11,6 +11,8 @@ import * as BT from '../lib/btypes.mjs';
 import { auditPlan } from '../lib/planaudit.mjs';
 import { volumes } from '../lib/mcp/planset.mjs';
 import { build } from '../projects/heb-waller/scripts/heb_site.mjs';
+import * as PS from '../lib/planset.mjs';
+import { fixtureKind } from '../lib/sheets/grocery.mjs';
 
 const base = JSON.parse(fs.readFileSync(new URL('../projects/heb-waller/data/base_plan_533ra1DVy14y.json', import.meta.url))).plan;
 const lay = opt => { const r = applyEdits(base, build(opt), { newId: (() => { let i = 0; return () => 'g' + opt + (i++); })() }); return { r, plan: { ...base, elements: r.elements } }; };
@@ -65,6 +67,21 @@ for (const opt of ['A', 'B', 'C', 'D']) {
   assert.ok(d.windows.some(w => w.room === 'rx' && w.side === 'right'), 'the pharmacy drive-thru window on the right side wall');
   for (const [W, D] of [[360, 250], [460, 278], [300, 200]]) { const t = { ...g, W, D, unitGsf: W * D, buildingGsf: W * D }; assert.deepEqual(PD.placeDesign(PD.fallbackDesign(t), t).problems, [], 'a ' + W + ' x ' + D + ' store'); }
 }
+// the plan set draws it as a grocery store: the fixture plan on its own sheet at 1/16", the roof plan next, the tall
+// storefront on the elevations (entry towers with the store's sign, a raised front, the department signs)
+{ const { plan } = lay('A'), types = PD.buildingTypes(plan), g = types.find(t => t.grocery), designs = {};
+  for (const t of types.filter(t => t.supported)) designs[t.id] = PD.placeDesign(PD.fallbackDesign(t), t).design;
+  const sheets = PS.sheetList(plan, { sections: PS.SECTIONS.map(x => x.id), types }), mine = sheets.filter(x => x.typeId === g.id);
+  const fp = mine.find(x => x.kind === 'a-plans'), roof = mine.find(x => x.kind === 'a-roof'), el = mine.find(x => x.kind === 'a-elev');
+  assert.ok(fp && /fixture plan/i.test(fp.title) && roof && el, 'a fixture plan sheet, a roof plan sheet and elevations: ' + mine.map(x => x.number + ' ' + x.kind).join(', '));
+  assert.ok(!sheets.some(x => x.kind === 'a-roof' && !types.find(t => t.id === x.typeId)?.grocery), 'only the grocery store gets a roof plan sheet of its own');
+  const html = PS.setHTML({ plan, types, designs, project: { name: 'H-E-B test' }, client: 'x', county: 'Harris County, Texas', date: 'Dec 1, 2026', drawnBy: 'AI', revisions: [], sheets: [fp, roof, el] });
+  for (const w of ['CHECKOUT LANES', 'SELF CHECKOUT', 'GROCERY AISLES', 'FROZEN', 'WET RACK', 'MEAT &amp; SEAFOOD CASES', 'REACH-IN DOOR CASES', 'PHARMACY COUNTER', 'CLINIC', 'BALER', 'CARTS']) assert.ok(html.includes(w), 'fixture plan shows ' + w);
+  assert.ok(/1\/16&quot;|1\/16"/.test(html), 'the fixture plan at 1/16" or larger');
+  for (const w of ['T.O. ENTRY TOWER', 'T.O. RAISED PARAPET', '>H-E-B<', '>PHARMACY<', '>CURBSIDE<']) assert.ok(html.includes(w), 'elevations show ' + w);
+  // rooms are read by name, so an AI-arranged store still gets its fixtures; prep rooms are not service counters
+  assert.equal(fixtureKind({ name: 'Meat & seafood prep' }), 'prep'); assert.equal(fixtureKind({ name: 'Meat & seafood service' }), 'service'); assert.equal(fixtureKind({ name: 'Walk-in freezers' }), 'walkin');
+  assert.equal(fixtureKind({ name: 'Checkout lanes' }), 'checkout'); assert.equal(fixtureKind({ name: 'Dairy, frozen, beer & wine cases' }), 'reachin'); assert.equal(fixtureKind({ name: 'Office' }), ''); }
 // what counts as a grocery store
 assert.ok(PD.isGrocery({ kind: 'building', use: 'retail', name: 'H-E-B', w: 420, d: 250 }));
 assert.ok(PD.isGrocery({ kind: 'building', use: 'retail', name: 'Kroger Marketplace', w: 400, d: 300 }));
