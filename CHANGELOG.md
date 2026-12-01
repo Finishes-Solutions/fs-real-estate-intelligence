@@ -5,7 +5,7 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
-### 11:31 AM CT: Grocery stores drawn as grocery stores in plan sets (`matthew/magical-albattani-zexrfq`, COMMIT)
+### 11:31 AM CT: Grocery stores drawn as grocery stores in plan sets (`matthew/magical-albattani-zexrfq`, 4398ac1)
 - **Floor & fixture plan:** a grocery store's floor plan gets a sheet to itself at 1/16" and is fitted out: checkout lanes and a self-checkout area, numbered grocery and health & beauty aisles with frozen door cases, produce tables and a wet rack, meat, seafood and deli service cases, reach-in dairy and beer cases, the pharmacy counter, clinic and drive-thru, curbside staging racks, receiving racks, dock levelers and the baler, cart corrals. The roof plan moves to the next sheet.
 - **A real grocery front:** the two entries are towers rising about 15 ft above the roof (42 ft) with the store's sign, the front end has a raised parapet with clerestory glass and a canopy along the storefront, with stone base, pilasters and Pharmacy and Curbside signs; the side elevations show the towers, the rear shows dock seals, bumpers and a dock canopy. The elevations print at 1/16" too.
 - **Store layout:** the front band (checkouts and the front aisle) is 40 ft deep and the center store about half the sales floor.
