@@ -12,6 +12,7 @@ import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { log, iso, readJSON } from './util.mjs';
 import { listCounty, details } from './tabs.mjs';
+import { backfillPeriod } from './period.mjs';
 import { geocodeRows, cleanStreet, parseCity, addrKey } from './geocode.mjs';
 import { enrich, aiFields, aiKey } from './enrich.mjs';
 import { diff } from './changes.mjs';
@@ -44,14 +45,8 @@ if (!db) { console.error('SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERV
   if (/PUBLISHABLE|role anon/.test(kind)) { console.error('The Supabase key in GitHub secrets is the public one. Add the secret key (Project Settings → API Keys → Secret keys) as SUPABASE_SECRET_KEY.'); process.exit(1); }
 }
 
-function period(mode) {
-  const now = new Date(), end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1));
-  if (mode === 'recent') {
-    const months = +(process.env.RECENT_MONTHS || (now.getUTCDay() === 0 ? 24 : 3));
-    return [new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - (months - 1), 1)), end];
-  }
-  return [process.env.PERIOD_START ? new Date(process.env.PERIOD_START) : new Date(Date.UTC(end.getUTCFullYear() - 3, end.getUTCMonth(), 1)), end];
-}
+// the run's date window, ending yesterday UTC (build/period.mjs)
+const period = mode => backfillPeriod(mode, new Date(), process.env);
 
 // counties table + one-time import of the regional git caches
 async function seed() {

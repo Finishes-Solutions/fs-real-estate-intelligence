@@ -38,7 +38,7 @@ assert.match(U.powerQuery(29.8, -95.6), /around:800,29\.8,-95\.6/); assert.match
 
 // ---- water and sewer service areas (CCN), field names vary by copy ----
 const W = U.parseCCN([{ attributes: { UTILITY: 'CITY OF HOUSTON', CCN_NO: '10000', TYPE: 'WATER', COUNTY: 'HARRIS' } }, { attributes: { UTILITY: 'CITY OF HOUSTON', CCN_NO: '10000' } }]);
-assert.deepEqual(W, [{ utility: 'City Of Houston', ccn: '10000', kind: 'water', county: 'HARRIS' }], 'one row per CCN, title case');
+assert.deepEqual(W, [{ utility: 'City of Houston', ccn: '10000', kind: 'water', county: 'HARRIS' }], 'one row per CCN, title case');
 const S2 = U.parseCCN([{ attributes: { Utility_Name: 'HARRIS COUNTY MUD 102', CCN: 20512 } }]);
 assert.equal(S2[0].utility, 'Harris County MUD 102', 'district abbreviations kept'); assert.equal(S2[0].kind, 'sewer', 'a CCN starting with 2 is sewer');
 
@@ -74,7 +74,7 @@ near(d.power.nearest.transmission.ft, 500); assert.equal(d.water.ccn[0].ccn, '10
 near(d.sewer.mains[0].ft, 30); assert.equal(d.sewer.mains[0].size, 10); near(d.water.mains[0].ft, 120); assert.equal(d.water.mains[0].size, 12, 'a water-main layer found by name');
 near(d.water.lines[0].ft, 600);
 assert.ok(d.summary.some(t => /138 kV transmission line \(CenterPoint Energy\), 500 ft/.test(t)), d.summary.join(' | '));
-assert.ok(d.summary.some(t => /Sewer service area: City Of Houston \(CCN 20000\)/.test(t)) && d.summary.some(t => /public sewer main: 10" VCP, 30 ft/.test(t)));
+assert.ok(d.summary.some(t => /Sewer service area: City of Houston \(CCN 20000\)/.test(t)) && d.summary.some(t => /public sewer main: 10" VCP, 30 ft/.test(t)));
 down = new Set(['overpass-api.de', 'overpass.private.coffee']);
 d = await A.utilitiesNear(C, parcel); assert.ok(d.power.error && d.water.ccn.length && d.sewer.mains.length, 'OpenStreetMap down: power says so, water and sewer still answer');
 down = new Set();

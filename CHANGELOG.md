@@ -5,6 +5,17 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
+### 3:41 PM CT: Zoning a site with use zones; every open branch merged in (`matthew/magical-albattani-zexrfq`, 1630314, merges up to 04ff3fb)
+- **Use zones:** **Draw area › Use zone** splits a site into areas, each with a use you pick in the panel: shops, restaurants, office, medical office, hotel, apartments, townhomes, single-family homes, industrial / flex, self storage, a gas station, open space or future development. You can also give a zone how many homes or how much floor area it holds. **Build Layouts** lays out each zone on its own with its use. Open space becomes landscape, and future development is left empty.
+- **Getting into zones:** a zone with no frontage of its own (apartments behind the shops on the road) gets an entry drive up a 60 ft strip from the street across the zone in front of it. A zone that a proposed road crosses is laid out on both sides of the road.
+- **How zones show:** a light tint in the use's colour with a dashed edge, on the map and on the PDF sheet. Zones stay on the plan through every new layout and have their own **Use zones** layer. Agents can add them too.
+- **Drawing works on an empty site:** Draw area and Draw line now turn Edit on themselves, so zones, roads and easements can be drawn before anything is laid out. A plan that holds only those builds without asking to replace your edits.
+- **Merged in from the other branches:** the project's one site for all its options (Change Parcels), utilities on the site with water systems, wells and electric (Waller first), the statewide test date fix, new visits starting on the default screen, the MCP section in Settings, Self storage quick layouts (the Jones Road plan), EV charging in site layouts, the Nov 30 data refresh, and the `experimental` work (Finishes budget library pricing for houses, cottages and townhomes, the UI/UX audit fixes, the drawing intake and site trace workflow).
+
+### 2:19 PM CT: Proposed roads through a site (`matthew/magical-albattani-zexrfq`, c52e475)
+- **Draw a proposed road:** Draw line now has **Proposed road (public, 100 ft right of way)**. Click along its centre line (it can run past the lot line); it's kept as a no-build strip with the roadway drawn in it (a divided road with a planted median in 100 ft, two lanes in a narrower right of way), and **Build Layouts** / **Re-fit Plan** lay the land on each side out as a site of its own with the road as its street, entrances off it. Agents can add one too (a typed edit, kind road).
+- On the map and the sheet it reads as a road, not a red easement hatch.
+
 ### 1:42 PM CT: Curved parking rows; no parking on a drive in the H-E-B options (`matthew/magical-albattani-zexrfq`, 13bd143)
 - **Curved parking rows:** a parking row can follow a curve: give it the centre line of its aisle and the stalls stand square to it on both sides (or one), wedge-shaped round the bend and a full 9 ft at their narrow end, optionally only inside an outline. They count, stripe, take accessible stalls, draw on the sheet and in CAD, and move and turn like any parking. Agents add them with a typed edit (parking with a path).
 - **H-E-B OFFER:** the fuel lot's air / vacuum stalls moved off the drive in from the main drive (they sat on it in every option); a test now checks no parking sits on a drive. Option E keeps its straight rows (curved rows along the road were tried: they parked 11 short and ended awkwardly at the storefront).
@@ -21,6 +32,23 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 - **Floor & fixture plan:** a grocery store's floor plan gets a sheet to itself at 1/16" and is fitted out: checkout lanes and a self-checkout area, numbered grocery and health & beauty aisles with frozen door cases, produce tables and a wet rack, meat, seafood and deli service cases, reach-in dairy and beer cases, the pharmacy counter, clinic and drive-thru, curbside staging racks, receiving racks, dock levelers and the baler, cart corrals. The roof plan moves to the next sheet.
 - **A real grocery front:** the two entries are towers rising about 15 ft above the roof (42 ft) with the store's sign, the front end has a raised parapet with clerestory glass and a canopy along the storefront, with stone base, pilasters and Pharmacy and Curbside signs; the side elevations show the towers, the rear shows dock seals, bumpers and a dock canopy. The elevations print at 1/16" too.
 - **Store layout:** the front band (checkouts and the front aisle) is 40 ft deep and the center store about half the sales floor.
+### 2:19 PM CT: Test fix: the statewide filings test on the 1st of a month (`matthew/awesome-euler-i66bg2`, bdc8d92)
+- **Nothing changes in the app or the nightly update.** The statewide filings test failed on the first day of each month: it counted the current month, while the nightly update stops at yesterday, as it should. The test now checks against the same cut-off, and new tests cover the first and last days of a month, the new year and leap-year February.
+
+### 11:09 AM CT: Utilities: is the site served, where's the nearest connection, who provides it (Waller first) (`matthew/awesome-euler-i66bg2`, 7ed8418)
+- **On the site:** a property's Utilities row now opens with **Likely served**, **Service nearby**, **No sign of service** or **Not known**, and the reasons: buildings on the appraisal roll, a power line crossing or within 100 ft, a registered water well on the parcel, inside a public water system or a water / sewer service area, a public sewer main within 100 ft. Signs from public records, not a survey.
+- **Nearest water connection:** the public water system the site is in (city, MUD, WSC or subdivision system, CCN or not), or the nearest one and how far it is.
+- **Water wells:** the nearest registered well (use and depth) from the state's driller's reports since 2001; wells on the parcel show under On the site.
+- **Electric utilities** serving the area, linked to their sites (a federal map drawn mostly by county, so it says who serves the area, not the address).
+- **Waller:** in or next to the City of Waller the card says the city supplies water, sewer and gas and keeps its line locations at City Hall (936-372-3880); neither the city nor Waller County publishes water or sewer lines online.
+- **Map:** the layer is now **Power, Water & Sewer Lines, Wells**: water wells as blue dots (hollow once plugged) and water systems' areas as dashed teal outlines with their names.
+- **Fix:** water providers in Waller County were often shown as "no CCN here": the app took Harris County's copy of the state map, which has 4 of Waller County's 56 water CCNs. Both copies are now asked (G & W WSC, Brookshire MWD and others now show).
+- Checked on real Waller parcels (41119 Old Houston Hwy; a 43.6-acre built tract with a well on it) against the live sources, and the card looked at in a browser. Gas lines aren't shown: no public map covers Waller County's.
+### 1:51 PM CT: One site for all of a project's options (`fix/site-parcels`, 43bdc93, 47a58b0, e202075)
+- **Taking a parcel out goes everywhere:** removing a parcel from a site in one option now removes it from every option that has it and from the project, so it no longer comes back when a new option is made, an agent lays out a plan in the project or the feasibility study prices the land. An option on that parcel alone keeps it.
+- **Adding a parcel:** it joins every option that was on the same parcels; an option laid out on part of the site on purpose keeps its part, and a drawn outline stays as drawn. One Undo puts all of it back, and a message names the other options that changed.
+- **No-outline parcels kept:** adding or taking out a parcel no longer silently drops the parcels the county has no outline for.
+- **Agents:** a plan taken from a project option, edited and saved back keeps that option's parcels instead of getting every parcel of the project.
 
 ## 2026-11-30
 
@@ -106,6 +134,12 @@ Fixes from a real four-parcel export on the Waller / Harris county line.
 
 ## 2026-11-12
 
+### 3:03 PM CT: Quick layouts: Self storage, with the Jones Road plan as drawn (`d9b5cec`)
+- **New Self storage button under Quick layouts.** On 10514 Woodedge Dr, **Official site plan (as drawn)** lays down the Jones Road Self Storage site plan exactly as the engineer drew it: Bldgs 1–6 (drive-up), Bldg 7 (the 235 × 65 ft interior building), the 750 sf leasing office, the 17,600 sf walled pond, 29 parking spaces, the drives, the walk, the fence and the keypad gate. The numbers match the plan's unit table and the owner's rent roll: 221 units, 24,275 rentable sf, $302,820 a year of rent.
+- **On any other lot of about 1.2 acres or more:** the same arrangement (drive-up rows round an interior building, the office and gate at the street, the pond at the back), with the number of buildings you type in **Buildings**, plus climate-controlled, drive-up only and RV / boat storage layouts. Self storage is no longer under Industrial.
+- **If the site outline is the county's** (a few feet off the survey on this parcel), the plan is placed by the best fit and says so; drawing the boundary to the survey makes it exact.
+- Walled ponds are drawn with their wall on the site plan sheet instead of a 10 ft sloped bank.
+
 ### 1:18 PM CT: Typing in the Feasibility forms no longer drops out of the field (`matthew/more-data-sources`)
 - **Intake fields keep the cursor:** typing in Client, Target use, Address, City, County, ZIP or Asking price used to stop after the first letter or two, because the page redrew the form and lost the field. Now you can type straight through.
 - **The same fix covers every number box in the workspace:** the scenario unit mix, the Pro Forma assumptions and the Budget rates. Before, a redraw could also move the cursor to the start of a number box, so a typed price came out jumbled.
@@ -119,8 +153,77 @@ Fixes from a real four-parcel export on the Waller / Harris county line.
 
 ### 1:15 AM CT: Research: where to get appraisal rolls and tax rates for the seven counties (`matthew/more-data-sources`, docs only)
 - No change to the app. A new note lists the official sources for each county's appraisal roll and every taxing unit's tax rates, what each one contains, and which counties need a public records request (Waller, Austin, Montgomery). It's the plan for adding property tax estimates.
+## 2026-11-13
+
+### 4:47 PM CT: New visits start on the default screen; a refresh still keeps your place (`c09e3f1`)
+- **Opening REI fresh no longer drops you on the last site:** a new tab or window, or launching the installed app, now opens on the default map screen.
+- **Refreshing keeps your place:** reloading the page in the same tab still comes back to the same map view, property card, site plan or project.
+- The last-visited screen that older versions saved on your computer is cleared the first time you open this version.
+## 2026-11-13
+
+### 12:40 PM CT (Nov 13): UI/UX audit plan and coverage added to docs (`6b63dac`)
+- **The audit's plan is in the repository:** `docs/ui-ux-audit-2026-11/` holds the implementation plan and the coverage table from the November UI/UX audit, so the reason behind each `UX-xxx` fix can be looked up.
+
+### 12:15 PM CT (Nov 13): EV charging in site layouts merged into experimental (`bb5bd30`…`739ec4a`)
+- **Planned EV charging is now on experimental:** the Plan EV charging option, the per-lot charger counts, the tinted stalls and the 3D chargers and canopy (see Nov 10 and Nov 11 below) are merged in with the UI/UX audit fixes. The site-layout skill bundle was rebuilt to include the EV engine file.
+
+### 11:30 AM CT (Nov 13): UI/UX audit fixes merged into experimental, after a verification pass (`73185a3`…`48e4c28`, merge `ce9d224`)
+- **Every audit fix re-checked in the app:** each of the 58 fixes was run again on the merged code and compared with the audit report's pictures. Ten small gaps were closed:
+  - Phone tap targets: every button on the card, plan sheet, filters and page headers is now at least 44px.
+  - Undo is the next Tab key after a delete.
+  - Pages have proper headings, and "filings" is no longer called "projects".
+  - Start Site Plan is a filled green button again.
+  - Save set waits until storage is checked.
+  - The Environmental note names sources that returned only part of their records.
+  - The map-view report cards say "the middle of the map view".
+  - The Metrics picker takes focus as it opens.
+  - Site plan stages use the project's step names.
+
+## 2026-11-12
+
+### 3:40 PM CT: UI/UX audit follow-ups: FEMA progress and per-part Retry, named toll roads, a project's next step (`fc48e69`…`883b34a`, branch `ui-ux-audit-followups`)
+- **FEMA reports show their progress:** the card lists each part (flood zones, insurance claims, disaster declarations, risk index) as Working…, Done or Didn't load, with the time so far, a 1–3 minute note on big areas and **Cancel**. Each part appears as soon as it's in, so a county's risk index no longer waits minutes for the claims count.
+- **Retry just the part that failed:** a FEMA part that didn't load has its own **Retry**, and a short claims count has **Count the claims again**; neither re-runs the whole report.
+- **Toll roads by name:** the Traffic report lists **Sam Houston Tollway (Beltway 8)** once, under **Toll roads**, instead of three raw TxDOT codes (TL0008-RG / -KG / -LG); other codes are said in words.
+- **Who's next on a project:** under the status, a **Next step** row (owner, action, due date, optional **Blocked by**) or **No next step set** with **Set next step**, plus what the steps still need. A new **Approved** status follows Under review. Projects without a next step open as before; nothing sends notifications.
+
+### 2:07 PM CT: UI/UX audit fixes: clearer search, honest report scope, keyboard, Undo and phone layout (`6b56de0`…`7d64e8b`, branch `ui-ux-audit-fixes`)
+- **Search says when it couldn't find a house number:** instead of quietly showing the street as an "Address" and opening a card for whatever parcel is there, the card says the number wasn't found and asks you to click your lot.
+- **Drive-Time and Air Traffic say what they cover:** on a picked area, Drive-Time starts from the area's middle (marked **Start** on the map, with **Pick a start point**), and Air Traffic's live count covers 15 miles around the middle (the circle is drawn).
+- **New project details keep every keystroke:** typing in Intake no longer loses focus or letters when you pause.
+- **Keyboard users keep their place:** Layers, Filters, Metrics, menus and filing cards take focus when they open and give it back when they close; **Skip to map tools** and **Skip to page content** are the first Tab stops.
+- **Undo you can reach:** Undo notes stay while you're on them, last 10 seconds and answer ⌘Z / Ctrl+Z; deleting a project uses an in-app dialog with Undo.
+- **Numbers that agree:** county filter counts match the results, every report and Compare use one size format, and Compare rows use one number scale.
+- **Projects say what they're doing:** one sharing state everywhere, "Saved" / "Synced" after edits with ⌘Z undo, steps say "To do", "Needs details" or "Waiting on …", and results follow the scenario you're editing.
+- **Tables sort by any column** with a header that stays in view; each page has one name; main buttons are green; an **Offline** chip shows when the connection drops.
+- **Phones:** active filters show as chips, one card opens at a time, the card swipes to half and full height, the project stepper no longer overlaps, controls are full-size (44px) and Getting started shows on the first visit.
+
+## 2026-11-11
+
+### 5:25 PM CT: EV charging stalls tinted on the map and chargers shown in 3D (`f5a5ce5`, on the `test/ev-stations` preview branch)
+- **See which stalls are for EV cars:** stalls with a charger are shaded green (blue for DC fast charging) on the map and the site plan sheet.
+- **In 3D on the tilted map:** chargers stand as posts about 5.5 ft tall, and a canopy shows as a roof 12 ft up on columns along the chargers' side.
+
+### 2:03 PM CT: EV chargers counted on each parking lot (`92151c4`, on the `test/ev-stations` preview branch)
+- **Each lot says how many of its stalls have chargers:** a parking lot with EV chargers is now labelled like "7 spaces · 6 EV" on the map, the site plan sheet and the editor's Items list, and "7 SPACES, 6 EV" in the CAD (DXF) export. Lots without chargers are labelled as before.
+
+## 2026-11-10
+
+### 5:29 PM CT: Planned EV charging in site layouts (`bb5bd30`, on the `test/ev-stations` preview branch)
+- **EV chargers on existing parking:** turn on **Plan EV charging** under Program and choose a number of chargers or a share of the parking, Level 2 or DC fast charging, and optionally the size of the power equipment and a canopy. Chargers reserve stalls the plan already has (straight or angled), so parking counts and the layout around them stay the same.
+- **Kept clear and said when it doesn't fit:** accessible stalls and aisles, drives and the walks round buildings stay clear. When the chargers, power equipment or canopy don't fit, the plan's notes and check say so instead of squeezing them in; a canopy shorter than the row of chargers covers as many as it can and says how many.
+- **Everywhere the plan goes:** Build, Quick layouts, Change With AI edits and hand-drawn plans place the chargers; Numbers, the map, the site and electrical sheets and the CAD (DXF) export show them.
 
 ## 2026-11-09
+
+### 6:18 PM CT: Feasibility budgets: houses and townhomes priced from the Finishes budget library (`experimental` branch, `6a5394d`)
+- **Houses, cottages and townhomes are budgeted line by line** from the purchasing team's budget library: about 65 lines a home (slab, framing, roof, plumbing, electrical, cabinets, flooring, driveway and so on), each quantity worked out from the home's size and storeys and each rate taken from real bids, quotes and the cost of homes already built.
+- **A low, likely and high cost:** the budget carries the likely figure; a new **Finishes budget library** box under the budget summary shows the range in total and per home, and the Budget spreadsheet has Low and High columns for these lines.
+- **A check against real jobs:** the box says where the homes land per living square foot against the library's own jobs, and flags a budget outside that range or a house size the library was never bid on.
+- **Townhome rates are marked as placeholders** (none has been built from them yet). Apartments stay on the team's budget workbook, with the library's apartment figure shown beside it as a cross-check and its four unpriced lines named.
+- **Everything else is priced exactly as before:** duplexes, shops, restaurants, offices, hotels, industrial, storage, convenience stores, tiny and manufactured home communities, and all site work.
+- **Expect lower house and townhome budgets than before:** the library's rates are what Hart Homes paid, which run well under the team's 2024–25 budgets (about a third lower on the test plans). The app says so beside the budget; change any rate you know better.
+- Vendor names, contacts, individual bids and payables from the library are **not** in the app. They wait for proper sign-in.
 
 ### 3:15 PM CT: Quick layouts: one hotel building with retail around it; set buildings and square feet (`924056e`)
 - **Hotel + retail is its own quick layout type:** one hotel building on its own parcel at one end of the frontage, sized to the land it and its parking need, and the rest of the site retail. Five versions: the hotel at either end, a 5-story hotel, retail with a pad site, or restaurant pads. It needs about 4 acres and 300 ft of frontage. **Office & hotel** is now **Office & medical**.
@@ -175,6 +278,12 @@ Fixes from a real four-parcel export on the Waller / Harris county line.
 - **Still working, then the answer:** if the work isn't done by then, the agent gets a "still working" reply with a number to check back with (the new "call result" step); the work carries on and finishes on the server, and checking back gives the full answer, sheet PDF included.
 - **Plan sets keep going between checks:** each check answers within about 40 seconds and keeps the set going for about four more minutes, instead of holding the request open for four minutes.
 - Agents are told not to send the same request again while one is still working, so nothing is laid out twice. The full test suite passes.
+## 2026-11-06
+
+### 10:44 PM CT: Connect an AI assistant, in Settings (acbd19c)
+- **New Settings section, MCP:** the address for connecting your own Claude, ChatGPT or another AI app to this app's data and the team's projects, with a Copy button, and whether sign-in is turned on for the site.
+- **Setup steps for each app:** Claude, ChatGPT, Claude Code, Cursor and VS Code, the project app's agents, and what to do on the sign-in page.
+- **Every tool listed:** all 61 tools the assistant gets, grouped, each with what it does; the ones that can change projects are marked. The list comes straight from the server, so it stays current.
 
 ## 2026-11-05
 

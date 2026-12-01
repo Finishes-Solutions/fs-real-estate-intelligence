@@ -197,7 +197,7 @@ r = await call('terrain', K); clean(r, 'terrain');
 assert.match(r.text, /Site measured: Parcel at 24600 KATY FWY \(APN 412345\)/); assert.match(r.text, /falls about [\d.]+ ft toward the south-east/); assert.match(r.text, /Share of the site by slope: 0–2% [\d.]+%, 2–5%/); assert.match(r.text, /USGS 3DEP \(1 m lidar\)/);
 assert.ok(!seen.some(s => s.includes('open-meteo')), 'no Open-Meteo');
 r = await call('environmental', K); clean(r, 'environmental'); assert.match(r.text, /Leaking petroleum storage tank \(TCEQ LPST\) \(within 0.5 mi\): 1/); assert.match(r.text, /CORNER STORE #4/); assert.match(r.text, /Katy fine sandy loam/); assert.match(r.text, /not a Phase I/);
-r = await call('utilities', K); clean(r, 'utilities'); assert.match(r.text, /138 kV transmission line \(CenterPoint Energy\)/); assert.match(r.text, /Water service area: City Of Katy \(CCN 10511\)/); assert.match(r.text, /ODbL/);
+r = await call('utilities', K); clean(r, 'utilities'); assert.match(r.text, /138 kV transmission line \(CenterPoint Energy\)/); assert.match(r.text, /Water service area: City of Katy \(CCN 10511\)/); assert.match(r.text, /ODbL/);
 r = await call('traffic_counts', K); clean(r, 'traffic_counts'); assert.match(r.text, /I-10: 250,000/); assert.match(r.text, /Grand Pkwy: 31,000/); assert.match(r.text, /TxDOT file of 2025-12-31/);
 r = await call('demographics', K); clean(r, 'demographics'); assert.match(r.text, /## 1 mi[\s\S]*## 3 mi[\s\S]*## 5 mi/); assert.match(r.text, /Median household income \(approx\.\): \$/); assert.match(r.text, /Households by income/); assert.match(r.text, /ACS 20\d\d–20\d\d/);
 r = await call('demographics', { county: 'Waller' }); assert.match(r.text, /## Waller County/); assert.match(r.text, /Population: [\d,]+/);
@@ -380,6 +380,13 @@ const c2 = await connect({ Authorization: 'Bearer amp-secret-token' }); assert.o
 delete process.env.MCP_ACCESS_TOKEN;
 // GET / DELETE: 405
 for (const method of ['GET', 'DELETE']) { const x = await realFetch(URL0, { method }); assert.equal(x.status, 405); assert.equal((await x.json()).error.code, -32000); }
+// GET ?catalog=1: the tool list for Settings, every tool once with a group, the write tools marked
+{ const x = await realFetch(URL0 + '?catalog=1'); assert.equal(x.status, 200); const d = await x.json(), names = d.tools.map(t => t.name);
+  assert.equal(new Set(names).size, names.length); assert.ok(names.length >= 60 && names.includes('site_plan') && names.includes('fetch'));
+  const groups = new Set(d.groups.map(g => g.id)); assert.ok(d.tools.every(t => groups.has(t.group) && t.title && t.description.length > 20), 'every tool grouped and described');
+  assert.equal(d.tools.find(t => t.name === 'create_project').write, true); assert.equal(d.tools.find(t => t.name === 'flood').write, false);
+  assert.equal(d.tools.find(t => t.name === 'report_flood').group, 'reports'); assert.equal(d.tools.find(t => t.name === 'plan_set').group, 'drawings'); assert.equal(d.tools.find(t => t.name === 'set_assumptions').group, 'projects');
+  assert.ok(!JSON.stringify(d).includes('inputSchema')); }
 assert.ok(LIMITS.report.perMinute < LIMITS.data.perMinute, 'reports are limited tighter');
 console.log('mcp auth ok');
 
