@@ -5,6 +5,10 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
+### 1:42 PM CT: Curved parking rows; no parking on a drive in the H-E-B options (`matthew/magical-albattani-zexrfq`, COMMIT)
+- **Curved parking rows:** a parking row can follow a curve: give it the centre line of its aisle and the stalls stand square to it on both sides (or one), wedge-shaped round the bend and a full 9 ft at their narrow end, optionally only inside an outline. They count, stripe, take accessible stalls, draw on the sheet and in CAD, and move and turn like any parking. Agents add them with a typed edit (parking with a path).
+- **H-E-B OFFER:** the fuel lot's air / vacuum stalls moved off the drive in from the main drive (they sat on it in every option); a test now checks no parking sits on a drive. Option E keeps its straight rows (curved rows along the road were tried: they parked 11 short and ended awkwardly at the storefront).
+
 ### 12:11 PM CT: Angled accessible stalls, curb returns, the street drawn; H-E-B thoroughfare as a divided road (`matthew/magical-albattani-zexrfq`, d793c4d)
 - **Accessible stalls in angled rows** are angled with the row: a pair and their shared striped aisle take three angled stalls (11 ft, 5 ft, 11 ft across the stripes: van-accessible), a single one and its aisle two. They were square boxes before, and an all-angled lot was charged double for them; now they cost what they do in a square row.
 - **Curb returns:** where two drives meet, the inside corners are rounded (20 ft radius) on the site plan, the sheet and its picture.

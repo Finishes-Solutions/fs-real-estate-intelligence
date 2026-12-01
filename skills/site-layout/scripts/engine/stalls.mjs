@@ -85,6 +85,7 @@ export function runsOf(row, w) {
 // the stripes: a line between each pair of stalls and at each end of a run, and the head line along the side away
 // from the aisle (as lib/siteplan.mjs stallLines draws a rectangle's)
 export function linesOf(f) {
+  if (f.curved) { const out = []; for (const r of f.rows) for (const [i0, i1] of runsOf(r, f.S.w)) { for (let i = i0; i <= i1; i++) out.push([r.quads[i][0], r.quads[i][3]]); out.push([r.quads[i1][1], r.quads[i1][2]]); for (let i = i0; i <= i1; i++) out.push([r.quads[i][3], r.quads[i][2]]); } return out; } // (each stall's sides and the head line along the back)
   const put = putOf(f), w = f.S.w, out = [];
   for (const r of f.rows) for (const [i0, i1] of runsOf(r, w)) {
     for (let i = i0; i <= i1 + 1; i++) { const u = i <= i1 ? r.us[i] : r.us[i1] + w; out.push([put(u, r.a), put(u, r.b)]); }
@@ -93,8 +94,42 @@ export function linesOf(f) {
   return out;
 }
 // each stall's outline in plan feet, row by row ([[box, …], …])
-export function boxesOf(f) { const put = putOf(f), w = f.S.w; return f.rows.map(r => r.us.map(u => [put(u, r.a), put(u + w, r.a), put(u + w, r.b), put(u, r.b)])); }
-export function centresOf(f) { const put = putOf(f), w = f.S.w; return f.rows.flatMap(r => r.us.map(u => put(u + w / 2, (r.a + r.b) / 2))); }
+export function boxesOf(f) { if (f.curved) return f.rows.map(r => r.quads); const put = putOf(f), w = f.S.w; return f.rows.map(r => r.us.map(u => [put(u, r.a), put(u + w, r.a), put(u + w, r.b), put(u, r.b)])); }
+export function centresOf(f) { if (f.curved) return f.rows.flatMap(r => r.quads.map(q => [+((q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4).toFixed(2), +((q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4).toFixed(2)])); const put = putOf(f), w = f.S.w; return f.rows.flatMap(r => r.us.map(u => put(u + w / 2, (r.a + r.b) / 2))); }
+
+// ---------- curved rows ----------
+// A parking piece laid along a curve (`curve: { path, side }` on the element, plan feet): path is its aisle's centre
+// line; the stalls stand square to it on both sides (a double row) or on one side (side +1: left of the path's direction,
+// -1: right), wedge-shaped where the row bends, each at least S.w wide at its narrow end, so a row can follow a curved
+// drive or road. The piece's outline (poly) is the band the row covers, or an outline it was drawn into: a stall is kept
+// only where it lies wholly inside the outline. Returns a fill like fillPoly's with curved: true and each row's stall
+// outlines (quads, aisle edge first); us are stall indices in S.w steps (a skipped stall leaves a gap) so runsOf works.
+const resample = (path, step = 1) => { const out = [path[0]]; for (let i = 0; i + 1 < path.length; i++) { const a = path[i], b = path[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / step)); for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return out; };
+const normals = P => P.map((p, i) => { const a = P[Math.max(0, i - 2)], b = P[Math.min(P.length - 1, i + 2)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; });
+const offsetOf = (P, N, o) => P.map((p, i) => [p[0] + N[i][0] * o, p[1] + N[i][1] * o]);
+const sidesOf = c => (c.side === 1 || c.side === -1) ? [c.side] : [1, -1];
+// the band a curved row covers (plan feet ring)
+export function curveBand(curve, S = { w: 9, d: 18, aisle: 24 }) {
+  const P = resample(curve.path || [], 4); if (P.length < 2) return [];
+  const N = normals(P), sd = sidesOf(curve), hi = sd.includes(1) ? S.aisle / 2 + S.d : S.aisle / 2, lo = sd.includes(-1) ? -(S.aisle / 2 + S.d) : -S.aisle / 2;
+  return offsetOf(P, N, hi).concat(offsetOf(P, N, lo).reverse()).map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]);
+}
+export function curveFill(e, S = { w: 9, d: 18, aisle: 24 }) {
+  const c = e.curve || {}, P = resample(c.path || [], 1), none = { count: 0, angle: 0, c: [0, 0], S, rows: [], curved: true }; if (P.length < 2) return none;
+  const N = normals(P), outline = Array.isArray(e.poly) && e.poly.length >= 3 ? e.poly : null, rows = []; let count = 0;
+  for (const sd of sidesOf(c)) {
+    const A = offsetOf(P, N, sd * S.aisle / 2), B = offsetOf(P, N, sd * (S.aisle / 2 + S.d)), cum = Q => { const o = [0]; for (let i = 1; i < Q.length; i++) o.push(o[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); return o; }, LA = cum(A), LB = cum(B);
+    const quads = [], us = []; let i0 = 0, k = 0;
+    for (let i = 1; i < P.length; i++) {
+      if (Math.min(LA[i] - LA[i0], LB[i] - LB[i0]) < S.w - 1e-6 || Math.min(Math.hypot(A[i][0] - A[i0][0], A[i][1] - A[i0][1]), Math.hypot(B[i][0] - B[i0][0], B[i][1] - B[i0][1])) < S.w + 0.02) continue; // the stall's narrow end a full stall wide (measured straight across, with the rounding to 0.01 ft allowed for)
+      const q = sd > 0 ? [A[i0], A[i], B[i], B[i0]] : [A[i], A[i0], B[i0], B[i]], qq = q.map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]);
+      if (!outline || qq.every(p => inPoly(p, outline) || outline.some((a, j) => { const b = outline[(j + 1) % outline.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L / L)); return Math.hypot(p[0] - a[0] - t * (b[0] - a[0]), p[1] - a[1] - t * (b[1] - a[1])) < 0.1; }))) { quads.push(qq); us.push(k * S.w); }
+      i0 = i; k++;
+    }
+    if (quads.length) { rows.push({ a: sd * S.aisle / 2, b: sd * (S.aisle / 2 + S.d), side: -sd, us, quads }); count += quads.length; }
+  }
+  return { count, angle: 0, c: P[0], S, rows, curved: true };
+}
 
 // a parking piece's stall size (the plan's own, kept on the piece when it differs from the usual 9 × 18 ft, 24 ft aisles)
 export const sizeOf = (e, S0) => e.sw ? { w: e.sw, d: e.sd || S0.d, aisle: e.sa || S0.aisle } : S0;
@@ -104,6 +139,7 @@ export const sizeOf = (e, S0) => e.sw ? { w: e.sw, d: e.sd || S0.d, aisle: e.sa 
 // counts them, find it too), the last 400.
 const cache = new Map();
 export function polyStalls(e, S) {
+  if (e.curve?.path?.length >= 2) { const key = 'c|' + JSON.stringify(e.curve) + '|' + (e.poly || []).map(p => p.join(',')).join(';') + '|' + [S.w, S.d, S.aisle].join(','), c = cache.get(key); if (c) return c; const f = { ...curveFill(e, S), swap: false }; cache.set(key, f); if (cache.size > 400) cache.delete(cache.keys().next().value); return f; }
   const key = [e.poly.map(p => p[0] + ',' + p[1]).join(';'), e.stallAng ?? 'r' + (e.rot || 0), S.w, S.d, S.aisle, e.row ? 1 : 0].join('|'), c = cache.get(key);
   if (c) return c;
   const o = { aisle: !e.row };

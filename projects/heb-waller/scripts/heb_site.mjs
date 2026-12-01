@@ -108,6 +108,7 @@ export function build(opt = 'A') {
 // within 1.5 ft), so the centre line is a 1,688 ft radius curve meeting FM 362 at the Owens Rd break (x 1,116) and leaving
 // across the south line about 1,585 ft east of FM 362. Proposed, not built: an assumption until the county / city adopts it.
 export const ROAD = { cx: 2798, cy: 142, r: 1688, half: 50 };
+const CURVED = !!process.env.HEB_CURVED; // Option E's field: the straight 60° rows (HEB_CURVED=1: two curved rows along the road and a field drive, then the straight rows; tried Dec 1, it parked 11 short and ended awkwardly at the storefront)
 export const arcX = (rad, y) => ROAD.cx - Math.sqrt(rad * rad - (y - ROAD.cy) ** 2); // the arc of this radius at sheet y
 const arcPts = (rad, y0, y1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const y = y0 + (y1 - y0) * i / n; return [+arcX(rad, y).toFixed(1), +y.toFixed(1)]; });
 function optionD(E, { add, row, island, drive, thru, canopy }) {
@@ -140,14 +141,27 @@ function optionD(E, { add, row, island, drive, thru, canopy }) {
   add({ kind: 'drive', outline: R(SX + 252, 620, 1912, 990), name: 'Truck court' });
   // the field: 60° modules (57 ft) from the cross drive to the north drive, each from the perimeter drive's edge to the
   // islands at the fire lane; the accessible stalls in the four beside the two walks
-  const xe = 1503, west = (y0, y1) => Math.max(arcX(pr - 15, y0), arcX(pr - 15, y1)) + 3;
+  const xe = 1503;
   let k = 0;
+  let west = (y0, y1) => Math.max(arcX(pr - 15, y0), arcX(pr - 15, y1)) + 3;
+  if (CURVED) { // two curved double rows along the road (lib/stalls.mjs curveFill), concentric with it from the cross drive to the
+    // north drive, then a curved two-way drive behind them; the straight 60° rows run from that drive to the fire lane
+    const pin = pr - 15, rd = pin - 120 - 13, yAtX = (rad, x) => 142 + Math.sqrt(rad * rad - (2798 - x) ** 2), yTop = Math.min(1000, yAtX(rd, 1530)); // (the field drive ends at the fire lane)
+    // each row's outline: its band (a foot clear of the perimeter drive and of the field drive) between the cross drive and
+    // the north drive or the fire lane, broken for the thoroughfare entrance, which runs on through to the field drive
+    const band = (R1, R2, y0, y1) => { const ys = []; for (let y = y0; y <= y1 + 0.01; y += 6) ys.push(Math.min(y, y1)); const W = ys.map(y => [arcX(R1, y), Math.min(arcX(R2, y), xe), y]).filter(([a, b]) => b - a > 58); return W.length < 3 ? null : W.map(([a, , y]) => [+a.toFixed(1), +y.toFixed(1)]).concat(W.slice().reverse().map(([, b, y]) => [+b.toFixed(1), +y.toFixed(1)])); };
+    for (let j = 0; j < 2; j++) { const rho = pin - 30 - 60 * j; for (const [y0, y1] of [[178, 604], [636, 984]]) { const o = band(rho + 29.5, rho - 29.5 - (j ? 0 : 0.5), y0, y1); if (o) add({ kind: 'parking', path: arcPts(rho, y0 - 10, y1 + 10, 40), outline: o, name: 'Curved parking row' }); } }
+    drive(arcPts(rd, 163, yTop, 30), 26, 'Field drive'); drive([[arcX(pr, 620), 620], [arcX(rd, 620), 620]], 30, 'Thoroughfare entrance (on)');
+    west = (y0, y1) => Math.max(arcX(rd - 13, y0), arcX(rd - 13, y1)) + 3;
+  }
+  {
   const dmod = (y0, ada) => { const xw = west(y0, y0 + M), L = xe - xw; if (L < 100) return; add({ kind: 'parking', x: +((xw + xe) / 2).toFixed(1), y: y0 + M / 2, w: +L.toFixed(1), d: M, turn: 0, angle: 60, flow: k++ % 2 ? -1 : 1, ...(ada ? { ada } : {}) }); island(xe, y0, xe + 12, y0 + M); };
   for (const y of [177, 234, 291, 348, 405]) dmod(y, 0); dmod(462, 5);
   add({ kind: 'plaza', outline: R(west(519, 529), 519, SX, 529), name: 'Pedestrian walk' });
   dmod(529, 5); dmod(586, 0); dmod(643, 0); dmod(700, 5);
   add({ kind: 'plaza', outline: R(west(757, 767), 757, SX, 767), name: 'Pedestrian walk' });
   dmod(767, 5); dmod(824, 0); dmod(881, 0);
+  }
   // curbside along the south wall: a lane from the fire lane to the rear lane, a row each side under the canopy
   drive([[1545, 392], [1863, 392]], 26, 'Curbside lane');
   row(1755, 370, 150, 0, 16, 'Curbside pickup'); row(1755, 414, 150, 180, 16, 'Curbside pickup');
