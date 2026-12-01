@@ -771,6 +771,7 @@ export function initSitePlan(ctx) {
     add({ id: 'fs-sp-ko', type: 'fill', source: SRC, filter: kind('keepout'), paint: { 'fill-color': Ln.keepout, 'fill-opacity': ['case', sel1, .22, .12] } });
     if (mp.hasImage(hatch)) add({ id: 'fs-sp-koh', type: 'fill', source: SRC, filter: kind('keepout'), paint: { 'fill-pattern': hatch, 'fill-opacity': .9 } });
     add({ id: 'fs-sp-kol', type: 'line', source: SRC, filter: kind('keepout'), paint: { 'line-color': Ln.keepout, 'line-width': 1.6, 'line-dasharray': [3, 2] } });
+    add({ id: 'fs-sp-roadrow', type: 'line', source: SRC, filter: kind('roadrow'), paint: { 'line-color': '#8a8f88', 'line-width': 1.2, 'line-dasharray': [4, 3] } }); // a proposed road's right of way
     add({ id: 'fs-sp-pl', type: 'line', source: SRC, filter: kind('pline'), paint: { 'line-color': Ln.parcel, 'line-width': 1, 'line-dasharray': [4, 3], 'line-opacity': .8 } });
     add({ id: 'fs-sp-sb', type: 'line', source: SRC, filter: kind('setback'), paint: { 'line-color': Ln.setback, 'line-width': 1.3, 'line-dasharray': [3, 2] } });
     add({ id: 'fs-sp-tree', type: 'fill-extrusion', source: SRC, filter: kind('tree'), minzoom: 15, paint: { 'fill-extrusion-color': ['get', 'c'], 'fill-extrusion-base': ['get', 'b'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': .95 } }); // 3D trees: trunk, crown, top
@@ -1315,7 +1316,7 @@ export function initSitePlan(ctx) {
   function reorigin(x, b, src) {
     const G = SP.frame(x.origin), N = SP.frame(b.origin);
     const to = p => N.toFt(G.toLL(p)).map(v => +v.toFixed(2));
-    x.elements.forEach(e => { [e.x, e.y] = to([e.x, e.y]); if (e.path) e.path = e.path.map(to); if (e.poly) e.poly = e.poly.map(to); if (e.cl) e.cl = e.cl.map(to); if (e.curve?.path) e.curve = { ...e.curve, path: e.curve.path.map(to) }; });
+    x.elements.forEach(e => { [e.x, e.y] = to([e.x, e.y]); if (e.path) e.path = e.path.map(to); if (e.poly) e.poly = e.poly.map(to); if (e.cl) e.cl = e.cl.map(to); if (e.curve?.path) e.curve = { ...e.curve, path: e.curve.path.map(to) }; if (e.road?.path) e.road = { ...e.road, path: e.road.path.map(to) }; });
     x.origin = b.origin; x.ring = b.ring; x.src = src; x.front = null; x.frontGuess = true; x.streets = []; x.streetsSet = false; x.zones = []; // the layout's zone lines were drawn on the old outline
   }
   function setParcels(keys) {
@@ -1375,11 +1376,11 @@ export function initSitePlan(ctx) {
   }
   function finishPiece() {
     const pl = PL(), D = ed?.dp; if (!pl || !D) return; const pts = dedupe(ed.draft); ed.draft = pts;
-    const err = D.line ? T.lineError(pl, pts) : T.areaError(pl, pts, D.kind); if (err) { ctx.toast(err); drawD(); return; }
+    const err = D.line ? T.lineError(pl, pts, D.kind) : T.areaError(pl, pts, D.kind); if (err) { ctx.toast(err); drawD(); return; }
     const e = D.line ? T.linePiece(pl, D.kind, pts, uid(), D.width) : T.areaPiece(pl, D.kind, pts, uid());
     change(x => { x.elements.push(e); makeRoom(e); }); // one undo step; parking under a drawn drive, pond or plaza gives way (an easement leaves it, flagged)
     ed.mode = null; ed.dp = null; ed.draft = []; ed.cursor = null; pickOne(e.id); draw(); panel();
-    ctx.toast((e.name || D.label) + ' added.' + (e.kind === 'keepout' ? ' Anything built or paved on it shows as a problem; Re-fit Plan lays the rest out around it.' : ''));
+    ctx.toast((e.name || D.label) + ' added.' + (e.road ? ' Build Layouts or Re-fit Plan lays the land on each side out with it as the street.' : e.kind === 'keepout' ? ' Anything built or paved on it shows as a problem; Re-fit Plan lays the rest out around it.' : ''));
   }
   // the drawing line, the measurement and the street edge under the pointer (fs-sp-d), on their own: the pointer moving
   // redraws only these, never the plan

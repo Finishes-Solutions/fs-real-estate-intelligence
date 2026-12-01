@@ -5,6 +5,10 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
+### 2:19 PM CT: Proposed roads through a site (`matthew/magical-albattani-zexrfq`, COMMIT)
+- **Draw a proposed road:** Draw line now has **Proposed road (public, 100 ft right of way)**. Click along its centre line (it can run past the lot line); it's kept as a no-build strip with the roadway drawn in it (a divided road with a planted median in 100 ft, two lanes in a narrower right of way), and **Build Layouts** / **Re-fit Plan** lay the land on each side out as a site of its own with the road as its street, entrances off it. Agents can add one too (a typed edit, kind road).
+- On the map and the sheet it reads as a road, not a red easement hatch.
+
 ### 1:42 PM CT: Curved parking rows; no parking on a drive in the H-E-B options (`matthew/magical-albattani-zexrfq`, 13bd143)
 - **Curved parking rows:** a parking row can follow a curve: give it the centre line of its aisle and the stalls stand square to it on both sides (or one), wedge-shaped round the bend and a full 9 ft at their narrow end, optionally only inside an outline. They count, stripe, take accessible stalls, draw on the sheet and in CAD, and move and turn like any parking. Agents add them with a typed edit (parking with a path).
 - **H-E-B OFFER:** the fuel lot's air / vacuum stalls moved off the drive in from the main drive (they sat on it in every option); a test now checks no parking sits on a drive. Option E keeps its straight rows (curved rows along the road were tried: they parked 11 short and ended awkwardly at the storefront).
