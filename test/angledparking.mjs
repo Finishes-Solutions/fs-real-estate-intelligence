@@ -33,16 +33,20 @@ const near = (a, b, t = 0.05) => Math.abs(a - b) <= t;
   assert.equal(V.angledStalls({ kind: 'parking', x: 0, y: 0, w: 180, d: 18, rot: 0, row: 1, islands: true, caps: true }), null);
 }
 
-// ---- accessible stalls: square to the aisle (a 90° row when there is one; else carved square out of an angled run) ----
+// ---- accessible stalls: in a 90° row when there is one; else angled with the angled row they're in (Dec 1) ----
 {
   const ang = { id: 'a', kind: 'parking', x: 0, y: 0, w: 300, d: 20, rot: 0, row: 1, ang: 60, flow: 1, islands: true, lock: true }, sq = { id: 's', kind: 'parking', x: 0, y: -80, w: 180, d: 18, rot: 0, row: 1, islands: true, caps: true, lock: true };
   const bld = { id: 'b', kind: 'building', x: 0, y: 120, w: 200, d: 80, rot: 0, use: 'retail', floors: 1 };
   const A1 = S.accessible({ elements: [ang, sq, bld] }), sqBox = S.corners(sq);
   assert.ok(A1.stalls.length >= 1 && A1.stalls.every(a => a.poly.every(p => p[0] >= sqBox[0][0] - 0.1 && p[0] <= sqBox[1][0] + 0.1 && p[1] >= -89.1 && p[1] <= -70.9)), 'with a square row on the plan, the accessible stalls are in it');
   const A2 = S.accessible({ elements: [ang, bld] }), right = p => { const [a, b, c] = p; return Math.abs((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) < 1e-6; };
-  assert.equal(A2.stalls.length, S.adaCount(S.stalls(ang).count)); assert.ok(A2.stalls.every(a => right(a.poly)), 'only angled rows: the accessible stalls are drawn square');
+  assert.equal(A2.stalls.length, S.adaCount(S.stalls(ang).count)); assert.ok(A2.stalls.every(a => !right(a.poly)), 'only angled rows: the accessible stalls are angled with the row');
+  { const st = S.stalls(ang), q = A2.stalls[0].poly, e1 = [q[1][0] - q[0][0], q[1][1] - q[0][1]], e2 = [q[2][0] - q[1][0], q[2][1] - q[1][1]], deg = Math.acos(Math.abs(e1[0] * e2[0] + e1[1] * e2[1]) / Math.hypot(...e1) / Math.hypot(...e2)) * 180 / Math.PI;
+    assert.ok(Math.abs(deg - st.ang) < 1, 'the stall stripes at the row angle (' + deg.toFixed(1) + '°)');
+    const wide = Math.hypot(...e1) * Math.sin(st.ang * Math.PI / 180); assert.ok(wide >= 10.9, 'each accessible stall 11 ft or more across its stripes (van-accessible): ' + wide.toFixed(1));
+    assert.ok(A2.aisles.every(x => x.poly.length === 4), 'a striped aisle beside them'); }
   assert.ok(A2.stalls.every(a => a.poly.every(p => p[1] <= 10.01 && p[1] >= -10.01)), 'inside the angled row');
-  const raw = S.stalls(ang).count; assert.equal(S.adaLossOf([ang], raw), 2 * S.adaLoss(raw), 'and they cost twice the square row\'s share'); assert.equal(S.adaLossOf([ang, sq], raw + S.stalls(sq).count), S.adaLoss(raw + S.stalls(sq).count));
+  const raw = S.stalls(ang).count; assert.equal(S.adaLossOf([ang], raw), S.adaLoss(raw), 'and they cost what they do in a square row (a pair and its aisle in three angled stalls)'); assert.equal(S.adaLossOf([ang, sq], raw + S.stalls(sq).count), S.adaLoss(raw + S.stalls(sq).count));
 }
 
 // ---- the words: asked for, parsed into the brief, handed to the engine ----
