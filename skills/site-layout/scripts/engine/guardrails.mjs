@@ -232,7 +232,7 @@ export function effective(plan, P = WALLER) {
 // the layout engine's arguments for a plan (layoutOptions(plan, program, opts)): null when the guardrails are off
 export function forLayout(plan, program, opts = {}) {
   const base = { ...plan, program: program ?? plan.program }, e = effective(base); if (e === base) return null;
-  const ko = e.elements.filter(x => x.kind === 'keepout').map(x => ({ ...x, pinned: true }));
+  const ko = e.elements.filter(x => x.kind === 'keepout' || x.kind === 'usezone').map(x => ({ ...x, pinned: true })); // (use zones go to the engine with the easements: lib/sitezones.mjs)
   return { plan: e, program: e.program, opts: { ...opts, keepout: ko.length ? ko : null } };
 }
 // what the engine handed back, made fit to keep on the plan: the program's working numbers (not the factored ones), the
