@@ -5,6 +5,13 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
+### 3:41 PM CT: Zoning a site with use zones; every open branch merged in (`matthew/magical-albattani-zexrfq`, 1630314, merges up to 04ff3fb)
+- **Use zones:** **Draw area › Use zone** splits a site into areas, each with a use you pick in the panel: shops, restaurants, office, medical office, hotel, apartments, townhomes, single-family homes, industrial / flex, self storage, a gas station, open space or future development. You can also give a zone how many homes or how much floor area it holds. **Build Layouts** lays out each zone on its own with its use. Open space becomes landscape, and future development is left empty.
+- **Getting into zones:** a zone with no frontage of its own (apartments behind the shops on the road) gets an entry drive up a 60 ft strip from the street across the zone in front of it. A zone that a proposed road crosses is laid out on both sides of the road.
+- **How zones show:** a light tint in the use's colour with a dashed edge, on the map and on the PDF sheet. Zones stay on the plan through every new layout and have their own **Use zones** layer. Agents can add them too.
+- **Drawing works on an empty site:** Draw area and Draw line now turn Edit on themselves, so zones, roads and easements can be drawn before anything is laid out. A plan that holds only those builds without asking to replace your edits.
+- **Merged in from the other branches:** the project's one site for all its options (Change Parcels), utilities on the site with water systems, wells and electric (Waller first), the statewide test date fix, new visits starting on the default screen, the MCP section in Settings, Self storage quick layouts (the Jones Road plan), EV charging in site layouts, the Nov 30 data refresh, and the `experimental` work (Finishes budget library pricing for houses, cottages and townhomes, the UI/UX audit fixes, the drawing intake and site trace workflow).
+
 ### 2:19 PM CT: Proposed roads through a site (`matthew/magical-albattani-zexrfq`, c52e475)
 - **Draw a proposed road:** Draw line now has **Proposed road (public, 100 ft right of way)**. Click along its centre line (it can run past the lot line); it's kept as a no-build strip with the roadway drawn in it (a divided road with a planted median in 100 ft, two lanes in a narrower right of way), and **Build Layouts** / **Re-fit Plan** lay the land on each side out as a site of its own with the road as its street, entrances off it. Agents can add one too (a typed edit, kind road).
 - On the map and the sheet it reads as a road, not a red easement hatch.

@@ -101,4 +101,4 @@ assert.deepEqual(PJ.siteParcels({ parcels: [{ key: 'a' }, { key: 'b' }] }, {}).m
   assert.equal(saved.parcel, 'pid:10680');
   ST.hooks.store = null; PR.hooks.db = null; }
 
-console.log('projectparcels: ok');
+console.log('projectparcels: ok'); process.exit(0); // (the MCP server modules it loads keep a timer open: the run ends here)
