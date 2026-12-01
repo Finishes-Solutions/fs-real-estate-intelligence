@@ -3,6 +3,14 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-12-01
+
+### 1:51 PM CT: One site for all of a project's options (`fix/site-parcels`, 43bdc93, 47a58b0, e202075)
+- **Taking a parcel out goes everywhere:** removing a parcel from a site in one option now removes it from every option that has it and from the project, so it no longer comes back when a new option is made, an agent lays out a plan in the project or the feasibility study prices the land. An option on that parcel alone keeps it.
+- **Adding a parcel:** it joins every option that was on the same parcels; an option laid out on part of the site on purpose keeps its part, and a drawn outline stays as drawn. One Undo puts all of it back, and a message names the other options that changed.
+- **No-outline parcels kept:** adding or taking out a parcel no longer silently drops the parcels the county has no outline for.
+- **Agents:** a plan taken from a project option, edited and saved back keeps that option's parcels instead of getting every parcel of the project.
+
 ## 2026-11-30
 
 ### 5:41 PM CT: H-E-B OFFER pro forma without pads (`matthew/magical-albattani-zexrfq`, 4f8445a)
