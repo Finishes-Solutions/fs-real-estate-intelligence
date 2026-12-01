@@ -5,7 +5,7 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
-### 2:19 PM CT: Proposed roads through a site (`matthew/magical-albattani-zexrfq`, COMMIT)
+### 2:19 PM CT: Proposed roads through a site (`matthew/magical-albattani-zexrfq`, c52e475)
 - **Draw a proposed road:** Draw line now has **Proposed road (public, 100 ft right of way)**. Click along its centre line (it can run past the lot line); it's kept as a no-build strip with the roadway drawn in it (a divided road with a planted median in 100 ft, two lanes in a narrower right of way), and **Build Layouts** / **Re-fit Plan** lay the land on each side out as a site of its own with the road as its street, entrances off it. Agents can add one too (a typed edit, kind road).
 - On the map and the sheet it reads as a road, not a red easement hatch.
 
