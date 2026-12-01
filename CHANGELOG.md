@@ -152,6 +152,21 @@ Fixes from a real four-parcel export on the Waller / Harris county line.
 - **Opening REI fresh no longer drops you on the last site:** a new tab or window, or launching the installed app, now opens on the default map screen.
 - **Refreshing keeps your place:** reloading the page in the same tab still comes back to the same map view, property card, site plan or project.
 - The last-visited screen that older versions saved on your computer is cleared the first time you open this version.
+## 2026-11-11
+
+### 5:25 PM CT: EV charging stalls tinted on the map and chargers shown in 3D (`f5a5ce5`, on the `test/ev-stations` preview branch)
+- **See which stalls are for EV cars:** stalls with a charger are shaded green (blue for DC fast charging) on the map and the site plan sheet.
+- **In 3D on the tilted map:** chargers stand as posts about 5.5 ft tall, and a canopy shows as a roof 12 ft up on columns along the chargers' side.
+
+### 2:03 PM CT: EV chargers counted on each parking lot (`92151c4`, on the `test/ev-stations` preview branch)
+- **Each lot says how many of its stalls have chargers:** a parking lot with EV chargers is now labelled like "7 spaces · 6 EV" on the map, the site plan sheet and the editor's Items list, and "7 SPACES, 6 EV" in the CAD (DXF) export. Lots without chargers are labelled as before.
+
+## 2026-11-10
+
+### 5:29 PM CT: Planned EV charging in site layouts (`bb5bd30`, on the `test/ev-stations` preview branch)
+- **EV chargers on existing parking:** turn on **Plan EV charging** under Program and choose a number of chargers or a share of the parking, Level 2 or DC fast charging, and optionally the size of the power equipment and a canopy. Chargers reserve stalls the plan already has (straight or angled), so parking counts and the layout around them stay the same.
+- **Kept clear and said when it doesn't fit:** accessible stalls and aisles, drives and the walks round buildings stay clear. When the chargers, power equipment or canopy don't fit, the plan's notes and check say so instead of squeezing them in; a canopy shorter than the row of chargers covers as many as it can and says how many.
+- **Everywhere the plan goes:** Build, Quick layouts, Change With AI edits and hand-drawn plans place the chargers; Numbers, the map, the site and electrical sheets and the CAD (DXF) export show them.
 
 ## 2026-11-09
 
