@@ -5,7 +5,7 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-01
 
-### 1:42 PM CT: Curved parking rows; no parking on a drive in the H-E-B options (`matthew/magical-albattani-zexrfq`, COMMIT)
+### 1:42 PM CT: Curved parking rows; no parking on a drive in the H-E-B options (`matthew/magical-albattani-zexrfq`, 13bd143)
 - **Curved parking rows:** a parking row can follow a curve: give it the centre line of its aisle and the stalls stand square to it on both sides (or one), wedge-shaped round the bend and a full 9 ft at their narrow end, optionally only inside an outline. They count, stripe, take accessible stalls, draw on the sheet and in CAD, and move and turn like any parking. Agents add them with a typed edit (parking with a path).
 - **H-E-B OFFER:** the fuel lot's air / vacuum stalls moved off the drive in from the main drive (they sat on it in every option); a test now checks no parking sits on a drive. Option E keeps its straight rows (curved rows along the road were tried: they parked 11 short and ended awkwardly at the storefront).
 
