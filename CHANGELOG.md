@@ -3,6 +3,16 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-12-02
+
+### 12:53 PM CT: Nightly data freshness and honesty; agents can give a town and ZIP (`matthew/wonderful-galileo-rq9kc2`, 3631e07)
+- **Flood risk ratings work again:** FEMA's December 2025 update renamed riverine flooding to "inland flooding", so every nightly update since then had asked FEMA for a field that no longer exists and got no flood ratings at all. The Filters panel's flood-risk matching had nothing to match on. The update now reads FEMA's own field list first, uses the new inland and coastal ratings, and keeps the last good ratings (with their date) if FEMA fails or answers only part of the request.
+- **Census figures:** the 2020–2024 five-year figures stay until the Census Bureau actually publishes 2021–2025 (checked against its own release listing). The "2025 not found" answer before then is no longer reported as an error, and the one-year figures are never used in their place.
+- **Addresses that a map service failed on are retried:** when a lookup service timed out, was busy or refused, the address used to be written off as "not found" for 60 days. Now only a real "no such address" is remembered; failures are tried again the next night, a dead service is switched off for the rest of the run instead of being asked hundreds of times, and a filing that already had a good location keeps it.
+- **Filings that leave the list are checked:** each one must have been registered before the window's new start date. Any other disappearance is reported, and too many stop the update with the published data untouched. Cached details are deleted only for filings that provably left the window. All 463 filings dropped by the Dec 2 refresh were registered in December 2024, before the window's new Jan 1, 2025 start.
+- **Data-quality report every night:** each source is marked up to date, partly updated, out of date or failed, with its data year, retries and last good run, plus how many filings sit at an exact address, on the street or at a town center. It shows in the workflow summary, as warnings, and in the data pull request, so a green run no longer hides missing data.
+- **Agents:** demographics and other area tools given "Hockley, TX 77447", "Cypress, TX 77429" or just a ZIP used to answer "no match". They now use the middle of that ZIP, marked approximate, with a note to give a street address.
+
 ## 2026-12-01
 
 ### 3:41 PM CT: Zoning a site with use zones; every open branch merged in (`matthew/magical-albattani-zexrfq`, 1630314, merges up to 04ff3fb)
