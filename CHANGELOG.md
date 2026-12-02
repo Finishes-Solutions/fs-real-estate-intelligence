@@ -5,6 +5,9 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-02
 
+### 2:30 PM CT: Offline pipeline test serves the Census release listing (`matthew/wonderful-galileo-rq9kc2`)
+- Test-only: the stand-in Census service used by the offline nightly-update test now answers the release check added below (2020–2024 published, 2021–2025 not yet). Nothing changes in the app.
+
 ### 12:53 PM CT: Nightly data freshness and honesty; agents can give a town and ZIP (`matthew/wonderful-galileo-rq9kc2`, 3631e07)
 - **Flood risk ratings work again:** FEMA's December 2025 update renamed riverine flooding to "inland flooding", so every nightly update since then had asked FEMA for a field that no longer exists and got no flood ratings at all. The Filters panel's flood-risk matching had nothing to match on. The update now reads FEMA's own field list first, uses the new inland and coastal ratings, and keeps the last good ratings (with their date) if FEMA fails or answers only part of the request.
 - **Census figures:** the 2020–2024 five-year figures stay until the Census Bureau actually publishes 2021–2025 (checked against its own release listing). The "2025 not found" answer before then is no longer reported as an error, and the one-year figures are never used in their place.
