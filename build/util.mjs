@@ -44,18 +44,22 @@ export const RETRY_DEFAULTS = { tries: 4, timeout: +(process.env.FETCH_TIMEOUT_M
 //     once (the server has said it is down for a while; waiting is pointless and hammering it is rude)
 //   - any other 4xx is final on the first answer (a missing page or a refused key does not get better by asking again)
 //   - every failed attempt is logged with the sanitized URL, the status and the context label (`opts.label`), never the body
+//   - `opts.accept`: statuses that are an answer, not a failure (e.g. [404] for "this dataset is not published yet"): the
+//     response is returned as is, with no retry and no failure log line
+//   - `opts.stats`: an object whose `requests` and `retries` counters are increased (for the data-quality report)
 // Errors are HttpError (status, retryable, attempts). The message keeps the old shape callers match on: "<url> <status>"
 // for a final 4xx and "failed <url>" when the tries run out.
 export async function fetchRetry(url, opts = {}, retry = RETRY_DEFAULTS.tries) {
   const cfg = { ...RETRY_DEFAULTS, ...(typeof retry === 'number' ? { tries: retry } : retry || {}) };
-  const { timeout = cfg.timeout, label, ...init } = opts;
+  const { timeout = cfg.timeout, label, accept = [], stats, ...init } = opts;
+  const count = i => { if (stats) { stats.requests = (stats.requests || 0) + 1; if (i > 0) stats.retries = (stats.retries || 0) + 1; } };
   const tries = Math.max(1, cfg.tries | 0), zzz = cfg.sleep || sleep, where = safeUrl(url), ctx = label ? ` (${label})` : '';
   const fail = (reason, extra) => new HttpError(`failed ${where}: ${reason}`, { url, retryable: true, ...extra });
   let last;
   for (let i = 0; i < tries; i++) {
     const timer = timeout > 0 ? AbortSignal.timeout(timeout) : null;
     const signal = timer && init.signal ? AbortSignal.any([init.signal, timer]) : timer || init.signal;
-    let r, wait = null;
+    let r, wait = null; count(i);
     try { r = await fetch(url, { ...init, signal, headers: { ...UA, ...(init.headers || {}) } }); }
     catch (e) {
       if (init.signal?.aborted) throw e; // the caller gave up: not ours to retry
@@ -64,7 +68,7 @@ export async function fetchRetry(url, opts = {}, retry = RETRY_DEFAULTS.tries) {
       log(`http: ${where}${ctx} attempt ${i + 1}/${tries}: ${reason}`);
     }
     if (r) {
-      if (r.ok) return r;
+      if (r.ok || accept.includes(r.status)) return r;
       if (!transientStatus(r.status)) {
         log(`http: ${where}${ctx} answered ${r.status}: not retrying`);
         throw new HttpError(`${where} ${r.status}`, { url, status: r.status, attempts: i + 1 });

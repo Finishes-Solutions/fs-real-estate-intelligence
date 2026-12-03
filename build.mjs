@@ -10,7 +10,8 @@ import { geocodeRows, cleanStreet, parseCity } from './build/geocode.mjs';
 import { buildGeo, buildUsCounties } from './build/geometry.mjs';
 import { addTractRisk } from './build/tractrisk.mjs';
 import { toFiling, countyCheck } from './build/compact.mjs';
-import { checkShrink } from './build/guard.mjs';
+import { checkShrink, classifyRemovals, checkRemovals, pruneCache } from './build/guard.mjs';
+import { buildQuality, renderMarkdown, annotations, geocodeStatus } from './build/quality.mjs';
 import { enrich, aiFields, aiKey } from './build/enrich.mjs';
 import { diff, appendRun } from './build/changes.mjs';
 import { buildMarket } from './build/market.mjs';
@@ -80,6 +81,8 @@ async function refresh() {
   // rest of the refresh (markets, area context, spending, tract risk) still runs, instead of the whole night failing.
   const prevFile = await readJSON(D + 'filings.json', { filings: [] });
   let rows = [], fresh = [], filings = prevFile.filings, feed = null, items = [], tabsCache = {}, aiCache = {}, geoCache = {}, tdlrSkipped = '';
+  // data-quality report (build/quality.mjs): every source's status, vintage and retries; written even when a source failed
+  const sources = {}, gstats = {}; let removals = null, cacheRep = null;
   try {
     // 1. TABS list
     for (const c of counties) { const r = await listCounty(c.name, c.tabsId, startD, endD); log(c.name, r.length); rows = rows.concat(r); }
@@ -87,6 +90,7 @@ async function refresh() {
     const prevHere = prevFile.filings.filter(f => counties.some(c => c.name === f.county));
     // a collapsed list (in total or in any one county) is a failed source, not news: stop here and keep the last good data
     for (const p of checkShrink(prevFile.filings, rows, counties)) log('shrink forced past:', p);
+    sources.tabs = { status: 'ok', vintage: 'registered ' + iso(startD) + ' → ' + iso(endD), detail: rows.length + ' filings listed' };
 
     // 2. detail pages (cached)
     tabsCache = await readJSON(C + 'tabs.json', {});
@@ -96,7 +100,8 @@ async function refresh() {
     // 3. geocoding (cached)
     geoCache = await readJSON(C + 'geocode.json', {});
     const outlines = Object.fromEntries(geo.counties.map(c => [c.name, { type: 'MultiPolygon', coordinates: c.outline }]));
-    const loc = await geocodeRows(rows, geoCache, { key: KEY, bbox: regions.bbox, places: geo.places, check: countyCheck(outlines), budget: { nominatim: +(process.env.NOMINATIM_MAX || 2500) } });
+    const loc = await geocodeRows(rows, geoCache, { key: KEY, bbox: regions.bbox, places: geo.places, check: countyCheck(outlines), budget: { nominatim: +(process.env.NOMINATIM_MAX || 2500) }, stats: gstats });
+    sources.geocode = { ...geocodeStatus(gstats), retries: gstats.retries };
 
     // 4. AI enrichment (cached)
     aiCache = await readJSON(C + 'ai.json', {});
@@ -109,6 +114,12 @@ async function refresh() {
     const other = prevFile.filings.filter(f => !counties.some(c => c.name === f.county));
     filings = fresh.concat(other).sort((a, b) => b.cost - a.cost);
     log('mapped', fresh.length, 'of', rows.length, '| approx', fresh.filter(f => f.approx).length, '| enriched', fresh.filter(f => f.use).length);
+    // every filing leaving the list must have left the window; anything else (vanished from TDLR inside the window, or
+    // lost its location) is reported, and too many of them stop the run with data/ untouched (build/guard.mjs)
+    removals = classifyRemovals(prevHere, rows, new Set(fresh.map(f => f.id)), { start: iso(startD), end: iso(endD) });
+    if (prevFile.period) removals.window = { from: prevFile.period.start + ' → ' + prevFile.period.end, to: iso(startD) + ' → ' + iso(endD) };
+    const rc = checkRemovals(removals, prevHere.length);
+    log('removed', removals.agedOut.length, 'filings that left the window' + (rc.unexpected ? ' | UNEXPECTED: ' + rc.message : ''));
 
     // 6. change feed
     items = diff(prevHere, fresh);
@@ -119,12 +130,13 @@ async function refresh() {
     tdlrSkipped = String(e.message || e).slice(0, 300);
     log('TDLR TABS is down; filings skipped this run, last good data kept:', tdlrSkipped);
     rows = []; fresh = []; filings = prevFile.filings; feed = null; items = [];
+    sources.tabs = { status: 'stale', error: tdlrSkipped, lastGood: prevFile.built || null };
   }
 
   // 7. market context (best effort)
-  let market = null;
-  try { market = await buildMarket(regions, await readJSON(D + 'market.json')); }
-  catch (e) { log('market skipped:', e.message); market = await readJSON(D + 'market.json'); }
+  let market = null; const mrep = {};
+  try { market = await buildMarket(regions, await readJSON(D + 'market.json'), { report: mrep }); sources.acs = { status: mrep.status, vintage: mrep.vintage, detail: mrep.detail, retries: mrep.retries }; }
+  catch (e) { log('market skipped:', e.message); market = await readJSON(D + 'market.json'); sources.acs = { status: market ? 'stale' : 'failed', vintage: market?.year ? `${market.year - 4}-${market.year} ACS 5-year` : '', error: e.message }; }
 
   // 8. area context: jobs (LODES), housing permits, new businesses, area news (best effort, see build/area.mjs)
   if (!ONLY.length || process.env.AREA) {
@@ -133,30 +145,55 @@ async function refresh() {
       const area = await buildArea(regions, filings, { ...prev, jobs: prevJobs, places: geo.places });
       if (area.jobs) { await fs.writeFile(C + 'jobs.json', JSON.stringify(area.jobs)); market = mergeJobs(market, area.jobs); area.jobs = { year: area.jobs.year, baseYear: area.jobs.baseYear }; }
       await fs.writeFile(D + 'area.json', JSON.stringify(area));
-    } catch (e) { log('area skipped:', e.message); }
+      sources.area = { status: 'ok' };
+    } catch (e) { log('area skipped:', e.message); sources.area = { status: 'stale', error: e.message }; }
   }
   // 8b. markets: stocks, ETFs, crypto, oil and gas, construction costs, rates, Houston metro statistics (best effort)
   if (!ONLY.length || process.env.MARKETS) {
-    try { await fs.writeFile(D + 'markets.json', JSON.stringify(await buildMarkets(await readJSON(D + 'markets.json', {})))); } catch (e) { log('markets skipped:', e.message); }
+    try { await fs.writeFile(D + 'markets.json', JSON.stringify(await buildMarkets(await readJSON(D + 'markets.json', {})))); sources.markets = { status: 'ok' }; } catch (e) { log('markets skipped:', e.message); sources.markets = { status: 'stale', error: e.message }; }
   }
   // 9. modeled consumer spending per tract: ACS income brackets × BLS Consumer Expenditure Survey (best effort)
   if (market?.tracts?.some(t => Array.isArray(t.ib))) {
-    try { const ce = await buildCE(await readJSON(C + 'ce.json')); await fs.writeFile(C + 'ce.json', JSON.stringify(ce)); market = mergeSpending(market, ce); log('spending:', market.spendTracts, 'tracts, CE', ce.year); }
-    catch (e) { log('spending skipped:', e.message); }
+    try { const ce = await buildCE(await readJSON(C + 'ce.json')); await fs.writeFile(C + 'ce.json', JSON.stringify(ce)); market = mergeSpending(market, ce); log('spending:', market.spendTracts, 'tracts, CE', ce.year); sources.spending = { status: 'ok', vintage: 'BLS CE ' + ce.year }; }
+    catch (e) { log('spending skipped:', e.message); sources.spending = { status: 'stale', error: e.message }; }
   }
   // 10. per-tract busiest road and flood rating for the Filters panel's matching (best effort, monthly)
-  if (market?.tracts?.length) { try { market = await addTractRisk(market, regions.bbox); } catch (e) { log('tract risk skipped:', e.message); } }
+  if (market?.tracts?.length) {
+    const rrep = {};
+    try { market = await addTractRisk(market, regions.bbox, { report: rrep }); } catch (e) { log('tract risk skipped:', e.message); }
+    const part = r => r ? { status: r.status, retries: r.retries, error: r.error, lastGood: r.lastGood } : { status: 'failed', error: 'not run' };
+    sources.traffic = { ...part(rrep.traffic), vintage: rrep.traffic?.built ? 'TxDOT AADT, fetched ' + rrep.traffic.built.slice(0, 10) : '' };
+    sources.flood = { ...part(rrep.flood), vintage: rrep.flood?.version ? `FEMA NRI ${rrep.flood.version} (data edited ${rrep.flood.dataEdited || '?'})` : '' };
+  }
   if (market) await fs.writeFile(D + 'market.json', JSON.stringify(market));
 
   // write data + caches (caches pruned to filings still in the window); a run that skipped TDLR leaves all of them as they were
   if (!tdlrSkipped) {
-    const live = new Set(rows.map(r => r.ProjectNumber)), liveAi = new Set(rows.map(aiKey));
-    for (const k of Object.keys(tabsCache)) if (!live.has(k) && !ONLY.length) delete tabsCache[k];
-    for (const k of Object.keys(aiCache)) if (!liveAi.has(k) && !ONLY.length) delete aiCache[k];
+    // pruned only when an entry provably left the window (build/guard.mjs pruneCache); its date comes from this run's
+    // rows, the last published filings, or the date stored in the TABS cache entry
+    const live = new Set(rows.map(r => r.ProjectNumber));
+    const regs = new Map(prevFile.filings.map(f => [f.id, f.reg])); for (const r of rows) if (r.ProjectCreatedOn) regs.set(r.ProjectNumber, String(r.ProjectCreatedOn).slice(0, 10));
+    const regOf = id => regs.get(id) || tabsCache[id]?.reg || null;
+    if (!ONLY.length) {
+      const opts = { regOf, start: iso(startD) }, summary = c => ({ deleted: c.deleted, agedOut: c.agedOut, ...(c.superseded ? { superseded: c.superseded } : {}), keptInWindow: c.keptInWindow.length, unknownDate: c.unknownDate.length, ...(c.held ? { held: c.held } : {}) });
+      const ai = pruneCache(aiCache, live, { ...opts, liveKeys: new Set(rows.map(aiKey)) }), tabs = pruneCache(tabsCache, live, opts); // AI first: it reads dates from the TABS cache
+      cacheRep = { tabs: summary(tabs), ai: summary(ai) };
+      log('cache prune: tabs', JSON.stringify(cacheRep.tabs), '| ai', JSON.stringify(cacheRep.ai));
+    }
     await writeMap(C + 'tabs.json', tabsCache); await writeMap(C + 'geocode.json', geoCache); await writeMap(C + 'ai.json', aiCache);
     await writeRows(D + 'filings.json', { period: { start: iso(startD), end: iso(endD) }, built: now.toISOString(), unmapped: rows.length - fresh.length }, 'filings', filings);
     await fs.writeFile(D + 'changes.json', JSON.stringify(feed));
   }
+
+  // data-quality report: data/quality.json + data/quality.md, the job summary, and a warning for every source that isn't ok
+  const prevQ = await readJSON(D + 'quality.json');
+  const q = buildQuality({ built: now.toISOString(), period: { start: iso(startD), end: iso(endD) }, prev: prevQ, sources, geocode: sources.geocode ? gstats : null, removals, cache: cacheRep });
+  const md = renderMarkdown(q);
+  await fs.writeFile(D + 'quality.json', JSON.stringify(q, null, 1) + '\n'); await fs.writeFile(D + 'quality.md', md);
+  console.log(md);
+  if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, md).catch(() => {});
+  if (process.env.GITHUB_ACTIONS) for (const a of annotations(q)) console.log(a);
+  if (process.env.QUALITY_STRICT && q.overall !== 'ok') throw new Error('data quality is ' + q.overall + ' (QUALITY_STRICT is set)');
 
   // optional weekly digest to a Zapier catch hook
   if (process.env.ZAPIER_DIGEST_WEBHOOK && items.length) {

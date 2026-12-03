@@ -36,6 +36,10 @@ globalThis.fetch = async (url, opts = {}) => {
     const b = JSON.parse(opts.body), ids = JSON.parse(b.messages[1].content).map(x => x.id);
     return json({ choices: [{ message: { content: JSON.stringify({ items: ids.map(id => ({ id, use: 'Medical', subtype: 'urgent care', tenant: 'Memorial Hermann', developer: 'Acme Holdings', architect: '', gc: '', units: null, summary: 'Urgent care clinic.' })) }) } }], usage: { prompt_tokens: 10, completion_tokens: 5 } });
   }
+  if (u.host === 'api.census.gov' && /\/acs\/acs5\.json$/.test(u.pathname)) { // ACS release listing (build/market.mjs): as on Dec 2 2026, 2024 is out and 2025 is not
+    const y = +u.pathname.split('/')[2];
+    return y <= 2024 ? json({ dataset: [{ c_dataset: ['acs', 'acs5'], c_vintage: y, title: 'ACS 5-Year Detailed Tables', modified: (y + 1) + '-09-02 17:33:50.0' }] }) : new Response('<html>404</html>', { status: 404 });
+  }
   if (u.host === 'api.census.gov') {
     const vars = u.searchParams.get('get').split(','), c = u.searchParams.get('in').split('county:')[1];
     return json([[...vars, 'state', 'county', 'tract'], [...vars.map((v, i) => String(1000 * (i + 1))), '48', c, '000100']]);

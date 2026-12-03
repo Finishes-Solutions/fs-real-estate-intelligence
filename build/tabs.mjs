@@ -50,6 +50,7 @@ async function fetchDetail(num) {
 
 // Too many failed detail pages means the site is down, not that a few projects are odd: the new filings would be
 // published without addresses (so unmapped) while the file claimed to be today's. Stop the run instead.
+const regOf = r => { const d = String(r.ProjectCreatedOn || '').slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(d) ? { reg: d } : {}; };
 export const detailFailureLimit = n => Math.max(20, Math.ceil(n * 0.5));
 
 // cache: ProjectNumber -> detail + the list-row cost it was fetched against. A cost change triggers a re-fetch.
@@ -59,11 +60,13 @@ export async function details(rows, cache, concurrency = 8) {
   log('tabs details: cached', rows.length - todo.length, 'fetch', todo.length);
   let failed = 0, lastErr;
   await pool(todo, concurrency, async r => {
-    try { cache[r.ProjectNumber] = { ...(await fetchDetail(r.ProjectNumber)), cost: r.EstimatedCost || 0, at: new Date().toISOString().slice(0, 10) }; }
+    try { cache[r.ProjectNumber] = { ...(await fetchDetail(r.ProjectNumber)), cost: r.EstimatedCost || 0, at: new Date().toISOString().slice(0, 10), ...regOf(r) }; }
     catch (e) { failed++; lastErr = e; }
   });
   if (failed) log('tabs details failed', failed, 'of', todo.length, lastErr ? '| last: ' + String(lastErr.message).slice(0, 160) : '');
   if (failed >= detailFailureLimit(todo.length)) throw new Error(`TABS detail pages: ${failed} of ${todo.length} failed (${safeUrl('https://www.tdlr.texas.gov/TABS/Projects/')}); not publishing filings without their addresses`);
+  // the registration date rides along in the cache so a later prune can tell "left the window" from "lost" (build/guard.mjs)
+  rows.forEach(r => { const c = cache[r.ProjectNumber]; if (c && !c.reg) Object.assign(c, regOf(r)); });
   rows.forEach(r => Object.assign(r, cache[r.ProjectNumber] || { street: '' }));
   return { fetched: todo.length - failed, failed };
 }
