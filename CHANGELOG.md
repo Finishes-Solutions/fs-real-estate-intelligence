@@ -5,6 +5,10 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-03
 
+### 4:03 PM CT: Nightly data freshness work merged into main (`matthew/wonderful-galileo-rq9kc2`, merge d766d0b)
+- The Dec 2 work below is now live: FEMA flood risk ratings work again, Census figures switch years only once the new set is published, map lookups that failed are retried, filings that leave the list are checked, a data-quality report comes out each night, and agents can use a town and ZIP.
+- No other changes. The only conflict was in this changelog, and the full test suite passes.
+
 ### 1:23 PM CT: Product guide fix: Power bullet under Utilities
 - In the product guide, **Power** under Utilities is its own bullet again. It had been joined onto the end of the **On the site** bullet. The app itself is unchanged.
 ## 2026-12-02
