@@ -50,6 +50,10 @@ Merge to publish the new filings, changes, market and area data (Vercel deploys 
 \`\`\`
 $STAT
 \`\`\`"
+# the data-quality report (build/quality.mjs): a green run must not hide a degraded or stale source
+if [ -f data/quality.md ]; then BODY="$BODY
+
+$(cat data/quality.md)"; fi
 num=$($GH pr list --repo "$REPO" --head "$DATA_BRANCH" --base "$BASE" --state open --json number --jq '.[0].number // empty' || true)
 if [ -n "$num" ]; then
   $GH pr edit "$num" --repo "$REPO" --title "$TITLE" --body "$BODY" >/dev/null || { echo "::error::could not update pull request #$num (the data is on $DATA_BRANCH)"; exit 1; }

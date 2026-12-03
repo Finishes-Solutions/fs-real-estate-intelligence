@@ -34,13 +34,17 @@ assert.deepEqual(m, { A: 40000, B: 40000, C: 0 });
 // flood rating: the higher of riverine and coastal
 assert.equal(floodScore({ RFLD_RISKR: 'Relatively Low', CFLD_RISKR: 'Very High' }), 5); assert.equal(floodScore({ RFLD_RISKR: 'Relatively Moderate' }), 3);
 assert.equal(floodScore({ RFLD_RISKR: 'No Rating' }), null); assert.equal(floodScore(null), null);
+assert.equal(floodScore({ IFLD_RISKR: 'Relatively High', CFLD_RISKR: 'Not Applicable' }), 4, 'the December 2025 inland flooding field');
 
 // the build step, against mocked TxDOT and FEMA services
+const NRI_LAYER = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('./fixtures/nri-tracts-layer-2025-12.json', import.meta.url), 'utf8'));
 const calls = [];
 globalThis.fetch = async (url, opts = {}) => {
   const u = new URL(String(url)), b = new URLSearchParams(opts.body || ''); calls.push(u.pathname);
   if (u.pathname.includes('TxDOT_AADT')) return Response.json({ features: +b.get('resultOffset') ? [] : [{ attributes: { AADT_CUR: 55000 }, geometry: { paths: [[[0.5, 0.5], [0.6, 0.6]]] } }] });
-  if (u.pathname.includes('National_Risk_Index')) return Response.json({ features: [{ attributes: { TRACTFIPS: 'A', RFLD_RISKR: 'Very High' } }, { attributes: { TRACTFIPS: 'B', RFLD_RISKR: 'Very Low' } }] });
+  // FEMA NRI December 2025: the layer metadata first (recorded fixture), then the query with the inland (IFLD) field
+  if (u.pathname.includes('National_Risk_Index') && !u.pathname.endsWith('/query')) return Response.json(NRI_LAYER);
+  if (u.pathname.includes('National_Risk_Index')) return Response.json({ features: [{ attributes: { TRACTFIPS: 'A', IFLD_RISKR: 'Very High', CFLD_RISKR: 'Not Applicable' } }, { attributes: { TRACTFIPS: 'B', IFLD_RISKR: 'Very Low' } }, { attributes: { TRACTFIPS: 'C', IFLD_RISKR: 'No Rating' } }] });
   return new Response('x', { status: 404 });
 };
 const market = { tracts: tracts.map(x => ({ ...x })) };

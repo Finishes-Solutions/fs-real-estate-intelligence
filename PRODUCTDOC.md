@@ -246,7 +246,7 @@ The switch at the top picks how the filters work (the line under it, which scrol
   - The traffic threshold hides quieter roads on Traffic Counts.
   - The risk choices change the flood and crime layers.
   - Setting a filter turns its layer on.
-- **Match everything:** the app looks for neighborhoods (census tracts) that meet **every** threshold you set. For example: income at least $100K, growth at least 5%, at least 5 construction projects, and low flood risk.
+- **Match everything:** the app looks for neighborhoods (census tracts) that meet **every** threshold you set. For example: income at least $100K, growth at least 5%, at least 5 construction projects, and low flood risk. The flood risk rating is FEMA's National Risk Index (December 2025 edition), the higher of its inland and coastal flooding ratings for the tract.
   - Matching areas are outlined in green and the rest of the map fades.
   - The panel says how many areas match, and **Zoom to matches** frames them.
 
@@ -477,7 +477,7 @@ These four are unbranded (no company name), black and white with blue accents, s
 
 The AI agents in your project app can now pull this app's data directly, without anyone opening the map. For a property (by address, parcel number or coordinates), a radius around it, a county or a drawn area, they can get:
 
-- the property itself: where it is, how good the address match was, its county, whether it is inside city limits or within half a mile of a city, and the appraisal parcel (owner, values, land use, acreage, outline);
+- the property itself (a street address works best; a town and ZIP such as "Hockley, TX 77447", or just a ZIP, is placed at the middle of that ZIP and marked approximate): where it is, how good the address match was, its county, whether it is inside city limits or within half a mile of a city, and the appraisal parcel (owner, values, land use, acreage, outline);
 - the site: flood zone and flood history, ground elevations and slopes, environmental records nearby, utilities, traffic counts, water and school districts;
 - the area: demographics in rings around it, the county's market figures, businesses, development activity, construction filings and the most active developers, architects and contractors, crime (Houston street-level, or any US police department's yearly figures), local news and nearby airports.
 
@@ -1189,7 +1189,7 @@ The **?** button at the top right (Data & help; on phones, More → Data sources
 
 - **Parcels and owners:** county appraisal districts through the Texas GIO parcel service (free), and Regrid (paid, capped).
 - **People, homes and jobs:** US Census American Community Survey (5-year averages) and Census jobs data (about two years behind).
-- **Flood:** FEMA. **Traffic counts:** TxDOT. **Crime:** Houston Police (street level) and the FBI (yearly, by police department, nationwide). **Buildings:** OpenStreetMap.
+- **Flood:** FEMA (flood zones, and the neighborhood flood risk ratings from FEMA's National Risk Index). **Traffic counts:** TxDOT. **Crime:** Houston Police (street level) and the FBI (yearly, by police department, nationwide). **Buildings:** OpenStreetMap.
 - **Environment:** Texas Commission on Environmental Quality, US EPA, Railroad Commission of Texas (wells and pipelines), US Fish & Wildlife Service (wetlands) and USDA (soils).
 - **Utilities:** OpenStreetMap (power lines and substations), the Public Utility Commission of Texas service-area (CCN) maps through Harris County and the Texas Water Development Board (both copies are asked: Harris County's has only a few of the water providers in Waller County), the Texas Water Development Board's public water system areas and water well driller's reports, the federal (EIA) electric service territories, and the City of Houston (public sewer and water mains). The federal transmission-line map (HIFLD) was taken offline in 2025, so it isn't used. Gas lines aren't shown: no public map covers Waller County's. Exact pipe locations, sizes and capacity come from the utility or district engineer.
 - **Company owners:** Texas Comptroller franchise-tax records and the Secretary of State.
@@ -1215,7 +1215,7 @@ The **?** button at the top right (Data & help; on phones, More → Data sources
   - Street-level crime covers the City of Houston only. Elsewhere crime is yearly and department-wide (FBI), so it can't show which blocks are worse.
   - FBI crime figures come out once the year is over; the newest full year is shown. Some departments report only part of a year or have stopped reporting, and the card says so. Rates count residents only, so places with many visitors (downtowns, shopping areas) read high.
   - Business lists come from open data: most businesses are there, but some are missing, closed or slightly misplaced. They are refreshed monthly.
-- **Numbers lag.** Census averages cover five years, jobs data is about two years old, and permits arrive about six weeks after the month.
+- **Numbers lag.** Census averages cover five years (the newest published set is 2020–2024; the app switches to 2021–2025 only once the Census Bureau has actually released it, which is due in December 2026), jobs data is about two years old, and permits arrive about six weeks after the month.
 - **Shared notes have no sign-in.** Anyone with the site address can edit them, unless a team passcode is set.
 - **Performance.** With many layers, live planes and 3D on at once, older phones and laptops can still slow down. Selecting large areas, following planes, and toggling layers were made much faster in October 2026.
 
@@ -1223,6 +1223,8 @@ The **?** button at the top right (Data & help; on phones, More → Data sources
 
 ## Recently added
 
+- **Flood risk ratings are back, and the nightly update says what it couldn't refresh (Dec 2):** FEMA renamed its riverine flooding rating to "inland flooding" in its December 2025 update, and since then the nightly update had been getting no flood risk ratings at all, so the Filters panel's flood risk matching had nothing to match on. It now reads FEMA's new ratings (inland and coastal) and checks FEMA's list of fields first, so a future rename is caught. If a source can't be refreshed, its last good data stays and the nightly report says how old it is. Each nightly update now ends with a data-quality report: every source marked up to date, partly updated, out of date or failed, which data year it holds, how many filings sit at an exact address, on the street, or at a town center, and why any filing left the list. Filings with addresses that a map service failed to look up are tried again the next night instead of being given up on for two months, and a filing that already had a good location keeps it.
+- **Agents can give a town and ZIP (Dec 2):** the project app's agents asking for demographics or other area data for "Hockley, TX 77447" or "Cypress, TX 77429" got "no match", because the Census address lookup only knows street addresses and those towns aren't on the census list of towns. They now get the middle of that ZIP, marked approximate, with a note to give a street address for a specific site.
 - **Zoning a site with use zones (Dec 1):** draw areas on a site and give each a use (shops, apartments, homes, industrial, open space, future development...); Build Layouts lays out each zone with its own use, with an access drive to a zone behind the others. Drawing (zones, roads, easements) now works on an empty site, before any layout.
 - **Proposed roads (Dec 1):** draw a planned public road through a site (Draw line › Proposed road) and the layouts plan around it: nothing on it, the land each side laid out with it as the street.
 - **Curved parking rows (Dec 1):** a parking row can now follow a curve (along a curving drive or road): the stalls stand square to the curving aisle, wedge-shaped round the bend and a full 9 ft at the narrow end, and count, stripe and take accessible stalls like any row. Agents can add them; drawing one by hand on the map is still to come.
