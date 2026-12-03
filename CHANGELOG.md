@@ -3,6 +3,11 @@
 Every push to the repository adds an entry at the top: date and time (US Central), what changed, and the commit(s).
 Nightly "Refresh data" commits from the data workflow are left out (they only update `data/`).
 
+## 2026-12-03
+
+### 1:23 PM CT: Product guide fix: Power bullet under Utilities
+- In the product guide, **Power** under Utilities is its own bullet again. It had been joined onto the end of the **On the site** bullet. The app itself is unchanged.
+
 ## 2026-12-01
 
 ### 3:41 PM CT: Zoning a site with use zones; every open branch merged in (`matthew/magical-albattani-zexrfq`, 1630314, merges up to 04ff3fb)
