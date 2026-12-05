@@ -1,0 +1,131 @@
+{
+ "built": "2026-12-05T18:03:32.598Z",
+ "period": {
+  "start": "2025-01-01",
+  "end": "2026-12-04"
+ },
+ "overall": "degraded",
+ "sources": {
+  "tabs": {
+   "status": "ok",
+   "vintage": "registered 2025-01-01 → 2026-12-04",
+   "detail": "10980 filings listed",
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  },
+  "geocode": {
+   "status": "degraded",
+   "detail": "156 of 208 lookups hit a provider failure (retried next run); switched off: overpass",
+   "retries": 9,
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  },
+  "acs": {
+   "status": "ok",
+   "vintage": "2020-2024 ACS 5-year",
+   "detail": "2020-2024 ACS 5-year is the newest published; 2021-2025 ACS 5-year not released yet",
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  },
+  "area": {
+   "status": "ok",
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  },
+  "markets": {
+   "status": "ok",
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  },
+  "spending": {
+   "status": "ok",
+   "vintage": "BLS CE 2025",
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  },
+  "traffic": {
+   "status": "ok",
+   "vintage": "TxDOT AADT, fetched 2026-12-05",
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  },
+  "flood": {
+   "status": "ok",
+   "vintage": "FEMA NRI December 2025 (data edited 2025-12-16)",
+   "lastSuccess": "2026-12-05T18:03:32.598Z"
+  }
+ },
+ "locations": {
+  "exact": 8259,
+  "address": 417,
+  "street": 945,
+  "intersection": 0,
+  "city": 1277,
+  "unmapped": 82,
+  "approximate": 2222
+ },
+ "geocode": {
+  "lookups": 208,
+  "missed": 13,
+  "errored": 156,
+  "erroredBy": {
+   "overpass": 156
+  },
+  "skipped": 0,
+  "retained": 0,
+  "retries": 9,
+  "providers": {
+   "census": {
+    "requests": 1,
+    "retries": 0,
+    "failures": 0
+   },
+   "oneline": {
+    "requests": 20,
+    "retries": 0,
+    "failures": 0
+   },
+   "txaddr": {
+    "requests": 31,
+    "retries": 0,
+    "failures": 0
+   },
+   "osm": {
+    "requests": 172,
+    "retries": 0,
+    "failures": 0
+   },
+   "maptiler": {
+    "requests": 223,
+    "retries": 0,
+    "failures": 0
+   },
+   "overpass": {
+    "requests": 18,
+    "retries": 9,
+    "failures": 9,
+    "down": true,
+    "downReason": "8 failures in a row; last: failed https://overpass-api.de/api/interpreter: network failure (ETIMEDOUT)",
+    "lastError": "failed https://overpass-api.de/api/interpreter: network failure (ETIMEDOUT)"
+   }
+  }
+ },
+ "removals": {
+  "agedOut": 0,
+  "vanished": [],
+  "lostLocation": [],
+  "unknownDate": [],
+  "window": {
+   "from": "2025-01-01 → 2026-12-02",
+   "to": "2025-01-01 → 2026-12-04"
+  }
+ },
+ "cache": {
+  "tabs": {
+   "deleted": 0,
+   "agedOut": 0,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  },
+  "ai": {
+   "deleted": 2,
+   "agedOut": 0,
+   "superseded": 2,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  }
+ }
+}
