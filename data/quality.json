@@ -1,0 +1,135 @@
+{
+ "built": "2026-12-12T02:31:34.365Z",
+ "period": {
+  "start": "2025-01-01",
+  "end": "2026-12-11"
+ },
+ "overall": "degraded",
+ "sources": {
+  "tabs": {
+   "status": "ok",
+   "vintage": "registered 2025-01-01 → 2026-12-11",
+   "detail": "11086 filings listed",
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  },
+  "geocode": {
+   "status": "degraded",
+   "detail": "199 of 304 lookups hit a provider failure (retried next run); switched off: osm, overpass",
+   "retries": 9,
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  },
+  "acs": {
+   "status": "ok",
+   "vintage": "2020-2024 ACS 5-year",
+   "detail": "2020-2024 ACS 5-year is the newest published; 2021-2025 ACS 5-year not released yet",
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  },
+  "area": {
+   "status": "ok",
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  },
+  "markets": {
+   "status": "ok",
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  },
+  "spending": {
+   "status": "ok",
+   "vintage": "BLS CE 2025",
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  },
+  "traffic": {
+   "status": "ok",
+   "vintage": "TxDOT AADT, fetched 2026-12-12",
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  },
+  "flood": {
+   "status": "ok",
+   "vintage": "FEMA NRI December 2025 (data edited 2025-12-16)",
+   "lastSuccess": "2026-12-12T02:31:34.365Z"
+  }
+ },
+ "locations": {
+  "exact": 8330,
+  "address": 427,
+  "street": 958,
+  "intersection": 0,
+  "city": 1289,
+  "unmapped": 82,
+  "approximate": 2247
+ },
+ "geocode": {
+  "lookups": 304,
+  "missed": 0,
+  "errored": 199,
+  "erroredBy": {
+   "osm": 186,
+   "overpass": 157
+  },
+  "skipped": 0,
+  "retained": 0,
+  "retries": 9,
+  "providers": {
+   "census": {
+    "requests": 2,
+    "retries": 0,
+    "failures": 0
+   },
+   "oneline": {
+    "requests": 62,
+    "retries": 0,
+    "failures": 0
+   },
+   "txaddr": {
+    "requests": 84,
+    "retries": 0,
+    "failures": 0
+   },
+   "osm": {
+    "requests": 21,
+    "retries": 0,
+    "failures": 8,
+    "down": true,
+    "downReason": "8 failures in a row; last: https://nominatim.openstreetmap.org/search 629",
+    "lastError": "https://nominatim.openstreetmap.org/search 629"
+   },
+   "maptiler": {
+    "requests": 299,
+    "retries": 0,
+    "failures": 0
+   },
+   "overpass": {
+    "requests": 18,
+    "retries": 9,
+    "failures": 9,
+    "down": true,
+    "downReason": "8 failures in a row; last: failed https://overpass-api.de/api/interpreter: network failure (ETIMEDOUT)",
+    "lastError": "failed https://overpass-api.de/api/interpreter: network failure (ECONNREFUSED)"
+   }
+  }
+ },
+ "removals": {
+  "agedOut": 0,
+  "vanished": [],
+  "lostLocation": [],
+  "unknownDate": [],
+  "window": {
+   "from": "2025-01-01 → 2026-12-02",
+   "to": "2025-01-01 → 2026-12-11"
+  }
+ },
+ "cache": {
+  "tabs": {
+   "deleted": 0,
+   "agedOut": 0,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  },
+  "ai": {
+   "deleted": 10,
+   "agedOut": 0,
+   "superseded": 10,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  }
+ }
+}
