@@ -284,6 +284,37 @@ export function boundaryFrom(geom, at) {
   return ring.length >= 3 ? { origin, ring } : null;
 }
 
+// ---------- one side drawn as several near-collinear pieces ----------
+// County parcel layers round their points (Waller's to about 3 ft), so one straight lot line often comes as two or three
+// pieces a foot or two out of line: 118 ft of street frontage as 57, 32 and 29 ft. Read literally, the front is then
+// only the first piece, and a way in allowed "from the front edge" may use 57 ft of it.
+// STRAIGHT_FT: how far a point may sit off the straight line between its neighbours and still be on the same side.
+export const STRAIGHT_FT = 2.5;
+// off the chord a–b: the farthest of pts from it, or Infinity when they don't run along it in order (a spike, a jog back)
+const offChord = (pts, a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!(L > 1e-6)) return Infinity; let m = 0, last = -1e-6;
+  for (const p of pts) { const t = ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / L; if (t < last || t > L + 1e-6) return Infinity; last = t; m = Math.max(m, Math.abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / L); }
+  return m; };
+// The ring with such points taken out: each side one edge. The point least out of line goes first, and no point left out
+// ends up more than tol from the side drawn in its place; real corners and jogs wider than tol stay. Returns { ring,
+// edge: for each edge of the ring given, the edge of the new ring it is part of }.
+export function straighten(ring, tol = STRAIGHT_FT) {
+  const n = (ring || []).length, keep = (ring || []).map(() => true); let kept = n;
+  const step = (i, d) => { do i = (i + d + n) % n; while (!keep[i]); return i; }, between = (a, b) => { const out = []; for (let k = (a + 1) % n; k !== b; k = (k + 1) % n) out.push(ring[k]); return out; };
+  while (kept > 3) { let best = -1, bd = Infinity;
+    for (let i = 0; i < n; i++) { if (!keep[i]) continue; const a = step(i, -1), b = step(i, 1), d = offChord(between(a, b), ring[a], ring[b]); if (d <= tol && d < bd) { bd = d; best = i; } }
+    if (best < 0) break; keep[best] = false; kept--; }
+  const at = []; let k = -1; for (let i = 0; i < n; i++) { if (keep[i]) k++; at.push(k); } // (edges before the first point kept are part of the last new edge)
+  return { ring: ring.filter((_, i) => keep[i]), edge: at.map(v => v < 0 ? kept - 1 : v) };
+}
+// The edges that make up the same straight side as edge i (i among them, in ring order): the run of neighbouring edges
+// whose points all lie within tol of the line between the run's ends.
+export function straightRun(ring, i, tol = STRAIGHT_FT) {
+  const n = (ring || []).length; if (!(n >= 3) || !(i >= 0 && i < n)) return [i];
+  let s = i, len = 1; const pts = (s0, l) => { const out = []; for (let k = 1; k < l; k++) out.push(ring[(s0 + k) % n]); return out; }, ok = (s0, l) => l <= n - 2 && offChord(pts(s0, l), ring[s0], ring[(s0 + l) % n]) <= tol;
+  for (let grew = true; grew;) { grew = false; if (ok(s, len + 1)) { len++; grew = true; } const p = (s - 1 + n) % n; if (ok(p, len + 1)) { s = p; len++; grew = true; } }
+  return Array.from({ length: len }, (_, k) => (s + k) % n);
+}
+
 // ---------- several parcels as one site ----------
 // Parcels picked together that don't touch: county outlines of neighbours often leave a gap between them (slivers,
 // lines drawn a few feet apart), or a road, a ditch or a strip of someone else's land runs between them. Each group of
@@ -3167,8 +3198,26 @@ export function streetApron(plan, els, programIn) {
 // what a piece is called and how big it is, for labels on the map, the PDF and the DXF
 // how many EV chargers each parking piece holds: Map(parking id -> count) (lib/siteev.mjs puts each on a stall of the piece it names)
 export function evByLot(els) { const m = new Map(); for (const e of els || []) if (e.kind === 'evcharger' && e.parkingId != null) m.set(e.parkingId, (m.get(e.parkingId) || 0) + 1); return m; }
-// evN: the EV chargers on a parking piece's stalls (evByLot), said after its spaces ("24 spaces · 4 EV")
-export function labelOf(e, prog, evN = 0) {
+// The homes in each apartment building, counted the way the plan's total is (metrics): Map(building -> homes). Where
+// the buildings carry no count of their own the total comes from the program (the homes asked for, when the floor area
+// drawn is within 15% of what they need; else the floor area), so each building's share of that total goes by its
+// floor area, the odd homes to the largest remainders: two 12,000 sf buildings of a 24-home plan are 12 and 12 (each
+// counted alone from its floor area they were 11 and 11, which the drawing said while the plan's numbers said 24).
+// Every label, list and export of a building's homes reads this, so they add up to the plan's total.
+export function unitsByBuilding(plan) {
+  const prog = normalizeProgram(plan?.program), B = (plan?.elements || []).filter(e => e.kind === 'building'), out = new Map(); if (!B.length) return out;
+  const useOf = e => USES[e.use] ? e.use : prog.use, gfa = B.reduce((s, e) => s + gfaOfEl(e), 0);
+  if (prog.use === 'multifamily' && gfa > 0 && B.every(e => useOf(e) === prog.use) && !B.some(e => e.units != null || e.ground)) {
+    const total = unitsOf(prog, gfa), q = B.map((e, i) => { const x = total * gfaOfEl(e) / gfa; return { e, i, n: Math.floor(x), r: x - Math.floor(x) }; });
+    let left = total - q.reduce((s, x) => s + x.n, 0); for (const x of q.slice().sort((a, b) => b.r - a.r || a.i - b.i)) { if (left <= 0) break; x.n++; left--; }
+    for (const x of q) out.set(x.e, x.n); return out;
+  }
+  for (const e of B) { const u = useOf(e); if (u !== 'multifamily') continue; const P = u === prog.use && !prog.zones ? prog : normalizeProgram({ use: u }); out.set(e, e.units ?? Math.floor((gfaOfEl(e) - (groundOf(e)?.gfa || 0)) * (P.eff || 0.85) / P.unitSf)); }
+  return out;
+}
+// evN: the EV chargers on a parking piece's stalls (evByLot), said after its spaces ("24 spaces · 4 EV"); units: an
+// apartment building's homes as the plan counts them (unitsByBuilding), where the building has no count of its own
+export function labelOf(e, prog, evN = 0, units = null) {
   const P = normalizeProgram(prog), use = USES[e.use] ? e.use : P.use, gfa = Math.round(gfaOfEl(e));
   if (e.kind === 'building' && use === 'sfr') return { name: e.name || '', what: e.note || '', size: '' }; // a home: its lot number and type are enough
   if (e.kind === 'building' && use === 'storage') { const q = storageOf([{ ...e, use }], P); return { name: e.name || '', what: e.note || USES.storage.label, size: (q.units ? '~' + q.units.toLocaleString('en-US') + ' units · ' : '') + gfa.toLocaleString('en-US') + ' sf' + ((e.floors || 1) > 1 ? ' · ' + e.floors + ' fl' : '') }; }
@@ -3176,7 +3225,7 @@ export function labelOf(e, prog, evN = 0) {
   if (e.kind === 'building' && groundOf(e)) { const g = groundOf(e), n = e.units ?? Math.floor((gfa - g.gfa) * (P.eff || 0.85) / P.unitSf); // vertical mixed use: the shops below, the homes above
     return { name: e.name || '', what: e.note || '', size: Math.round(g.gfa).toLocaleString('en-US') + ' sf ' + (USES[g.use]?.label || g.use).toLowerCase() + ' + ' + (e.use === 'hotel' && +e.keys > 0 ? e.keys + ' keys' : e.use && e.use !== 'multifamily' ? Math.round(gfa - g.gfa).toLocaleString('en-US') + ' sf ' + (USES[e.use]?.label || e.use).toLowerCase() : n + ' units') + ' · ' + (e.floors || 1) + ' fl' }; } // (a hotel over shops, lib/btypes.mjs: its keys above, not homes)
   if (e.kind === 'building') {
-    const n = e.units ?? (use === 'multifamily' ? Math.floor(gfa * (P.eff || 0.85) / P.unitSf) : null);
+    const n = e.units ?? (use === 'multifamily' ? units ?? Math.floor(gfa * (P.eff || 0.85) / P.unitSf) : null);
     return { name: e.name || '', what: e.note || (e.name ? USES[use].label : ''), size: (n > 1 && use !== 'amenity' ? n + ' units · ' : '') + gfa.toLocaleString('en-US') + ' sf' + ((e.floors || 1) > 1 ? ' · ' + e.floors + ' fl' : '') };
   }
   if (isRing(e)) return { name: e.name || 'Roundabout', what: '', size: Math.round(2 * ringOf(e).R) + ' ft across' };
@@ -3763,7 +3812,7 @@ export function roadParts(e) {
   return { pave: [STL.bandBetween(path, -pv / 2, pv / 2)], median: null, lines: [{ line: STL.offsetLine(path, 0.5), color: '#e2b23a', dash: '10 6' }, { line: STL.offsetLine(path, -0.5), color: '#e2b23a', dash: '10 6' }] };
 }
 export function planFeatures(plan, selected, keep = null) {
-  const F = frame(plan.origin), ll = r => r.map(F.toLL), poly = r => ({ type: 'Polygon', coordinates: [ll(r.concat([r[0]]))] }), feats = [], prog = normalizeProgram(plan.program), evBy = evByLot(plan.elements); // (evBy: the EV chargers on each parking piece, in its label)
+  const F = frame(plan.origin), ll = r => r.map(F.toLL), poly = r => ({ type: 'Polygon', coordinates: [ll(r.concat([r[0]]))] }), feats = [], prog = normalizeProgram(plan.program), evBy = evByLot(plan.elements), homesBy = unitsByBuilding(plan); // (evBy: the EV chargers on each parking piece, in its label)
   const ring = plan.ring || []; if (ring.length < 3) return { type: 'FeatureCollection', features: feats }; const quiet = namedOnce(plan.elements || [], !!plan.params?.streetNames?.on);
   feats.push({ type: 'Feature', properties: { k: 'lot', site: 1 }, geometry: poly(ring) }); // the site itself (house lots are k 'lot' too, without `site`)
   for (const x of streetLabels(plan)) feats.push({ type: 'Feature', properties: { k: 'sname', t: x.t }, geometry: { type: 'LineString', coordinates: ll(x.path) } }); // the street names, along their streets
@@ -3809,7 +3858,7 @@ export function planFeatures(plan, selected, keep = null) {
       for (const l of q.nets) feats.push({ type: 'Feature', properties: { k: 'mark', c: '#1b1e1f', w: 2 }, geometry: { type: 'LineString', coordinates: ll(l) } }); }
     if (e.kind === 'foodtruck' && e.w >= 20 && e.d >= 10) { const q = truckParts(e); // the truck (3D), its serving window toward the seating, the pedestal
       feats.push({ type: 'Feature', properties: { k: 'ftbody', h: 3.2 }, geometry: poly(q.body) }, { type: 'Feature', properties: { k: 'mark', c: '#e07b24', w: 3 }, geometry: { type: 'LineString', coordinates: ll(q.window) } }, { type: 'Feature', properties: { k: 'pedestal', h: 1.2 }, geometry: poly(q.pedestal) }); }
-    const L = labelOf(e, plan.program, evBy.get(e.id)), t = [L.name.toUpperCase(), L.what, L.size].filter(Boolean).join('\n');
+    const L = labelOf(e, plan.program, evBy.get(e.id), homesBy.get(e)), t = [L.name.toUpperCase(), L.what, L.size].filter(Boolean).join('\n');
     const lp = e.kind === 'sign' ? signLabelAt(e) : [e.x, e.y];
     if (t && !quiet.has(e.id)) feats.push({ type: 'Feature', properties: { k: 'label', t, kind: e.kind, big: e.kind === 'building' ? 1 : 0 }, geometry: { type: 'Point', coordinates: F.toLL(lp) } });
   }
@@ -3839,7 +3888,7 @@ export function planFeatures(plan, selected, keep = null) {
 // Feet, origin at the plan origin (its lon/lat is written as a note on the drawing), north up.
 const LAYERS = [['LOT', 7], ['SETBACK', 8], ['ZONES', 8], ['BUILDING', 1], ['PARKING', 3], ['STALLS', 9], ['DRIVE', 8], ['TRUCK', 6], ['POND', 5], ['LANDSCAPE', 82], ['AMENITY', 4], ['PLAZA', 41], ['WALK', 9], ['TREES', 3], ['TEXT', 2], ['CURB', 7], ['ADA', 5], ['MARKINGS', 2], ['TRASH', 30], ['EASEMENT', 1], ['CANOPY', 4], ['TANKS', 30], ['EV_CHARGERS', 4], ['EV_POWER', 4], ['EV_CANOPY', 4]];
 export function toDXF(plan, title = '') {
-  const o = [], g = (c, v) => o.push(String(c), String(v)), evBy = evByLot(plan.elements);
+  const o = [], g = (c, v) => o.push(String(c), String(v)), evBy = evByLot(plan.elements), homesBy = unitsByBuilding(plan);
   const num = v => (+v).toFixed(4);
   const pl = (layer, pts, closed = true) => { g(0, 'POLYLINE'); g(8, layer); g(66, 1); g(10, 0); g(20, 0); g(30, 0); g(70, closed ? 1 : 0); for (const [x, y] of pts) { g(0, 'VERTEX'); g(8, layer); g(10, num(x)); g(20, num(y)); g(30, 0); } g(0, 'SEQEND'); g(8, layer); };
   const line = (layer, [a, b]) => { g(0, 'LINE'); g(8, layer); g(10, num(a[0])); g(20, num(a[1])); g(30, 0); g(11, num(b[0])); g(21, num(b[1])); g(31, 0); };
@@ -3866,7 +3915,7 @@ export function toDXF(plan, title = '') {
   for (const e of plan.elements || []) {
     if (isRing(e)) { const r = ringOf(e); pl('DRIVE', ringDisc(r.c, r.R, 64)); pl('DRIVE', ringDisc(r.c, r.Ri, 64)); } else pl(layerOf[e.kind] || 'LANDSCAPE', outline(e)); // (a roundabout: its two circles, not its outline's seam across the lane)
     if (e.kind === 'parking') { stallLines(e).forEach(l => line('STALLS', l)); text('TEXT', [e.x, e.y], th * 0.8, stalls(e).count + ' SPACES' + (evBy.get(e.id) ? ', ' + evBy.get(e.id) + ' EV' : '')); }
-    if (e.kind === 'building') { const L = labelOf(e, plan.program); if (L.name) text('TEXT', [e.x, e.y + th * 0.7], th, L.name.toUpperCase()); text('TEXT', [e.x, e.y - (L.name ? th * 0.7 : 0)], th * 0.8, L.size.toUpperCase()); }
+    if (e.kind === 'building') { const L = labelOf(e, plan.program, 0, homesBy.get(e)); if (L.name) text('TEXT', [e.x, e.y + th * 0.7], th, L.name.toUpperCase()); text('TEXT', [e.x, e.y - (L.name ? th * 0.7 : 0)], th * 0.8, L.size.toUpperCase()); }
     else if (e.kind === 'keepout') text('EASEMENT', [e.x, e.y], th * 0.8, ((e.name || 'Easement') + ' (drawn, not surveyed)').toUpperCase());
     else if (e.kind === 'evcharger') text('EV_CHARGERS', [e.x, e.y], th * 0.55, e.chargerType === 'dcfc' ? 'DCFC' : 'L2');
     else if (e.kind === 'sign') text('TEXT', [e.x, e.y], th * 0.6, (normalizeProgram(plan.program).community || 'Monument sign').toUpperCase());

@@ -133,7 +133,10 @@ export function validateLayout(layout, brief = null) {
 
   // 2. containment: every built or paved piece inside the site, none in a hole. A drive may run on past a street edge
   // where access is allowed (its apron meets the street in the right-of-way), up to ROW_FT; nowhere else.
-  const access0 = new Set((brief?.site?.access?.edges || [front, ...streets]).map(mapEdge));
+  // (an allowed edge is the whole straight side it is part of: a frontage the outline draws as two or three pieces a foot
+  // or two out of line, as county parcel layers do, is one frontage: lib/siteplan.mjs straightRun)
+  const sameSide = list => new Set(list.flatMap(k => S.straightRun(ring, k)));
+  const access0 = sameSide((brief?.site?.access?.edges || [front, ...streets]).map(mapEdge));
   const nearestEdge = p => { let best = -1, bd = Infinity; for (let i = 0; i < n; i++) { const d = segDist(p, ring[i], ring[(i + 1) % n]); if (d < bd) { bd = d; best = i; } } return { edge: best, d: bd }; };
   {
     const out = [], ROW_FT = 40;
@@ -204,7 +207,7 @@ export function validateLayout(layout, brief = null) {
 
   // 7–9. access: an entrance on an allowed street edge; every paved piece reached from it; every building near reached paving
   const paved = els.filter(e => PAVED.includes(e.kind) || e.kind === 'garage');
-  const allowed = new Set((brief?.site?.access?.edges || [front, ...streets]).map(mapEdge));
+  const allowed = sameSide((brief?.site?.access?.edges || [front, ...streets]).map(mapEdge));
   const rl = roles(ring, front, streets), edgeOf = s => { let best = -1, bd = Infinity; for (const p of s) for (let i = 0; i < n; i++) { const d = segDist(p, ring[i], ring[(i + 1) % n]); if (d < bd) { bd = d; best = i; } }
     for (let i = 0; i < n && bd > 0; i++) for (let k = 0; k < s.length; k++) if (segsCross(s[k], s[(k + 1) % s.length], ring[i], ring[(i + 1) % n])) { bd = 0; best = i; break; } // (a drive that runs across the line, its apron out in the street, meets it)
     return { edge: best, d: bd }; };
