@@ -5,12 +5,12 @@ Nightly "Refresh data" commits from the data workflow are left out (they only up
 
 ## 2026-12-15
 
-### 8:37 PM CT: Agent site plans on several parcels, and three fixes found on a two-parcel site in Waller (`fix/multi-parcel-site-plan`, 7b5a68c)
+### 8:41 PM CT: Agent site plans on several parcels, and three fixes found on a two-parcel site in Waller (`fix/multi-parcel-site-plan`, 7b5a68c)
 - **Parcels that touch are planned as one site.** An agent that gave two adjoining parcels (2314 Brazeal Street, Waller: one on the street, one behind it) was first asked whether to use the "landlocked" parcel, then got a plan laid out parcel by parcel that failed its quality check (the entry outside the lot, a drive cut off, 3 or 6 apartments of the 24 asked for). The same ground given as one outline passed. Parcels that touch are now one piece of land: nothing is asked, and the plan matches the one-outline result (24 units, ready with notes). Each parcel is still laid out on its own when the agent asks for that, when the request puts a use on a parcel it names, or when the parcels don't touch.
 - **A street frontage drawn in pieces is one frontage.** County parcel maps round their points, so 118 ft of frontage can come as three pieces a foot or two out of line. The front of the site is now the whole frontage (it had been the first 57 ft), and a way in allowed "from the front edge" may use all of it; layouts that failed the access and boundary checks for that reason now pass.
 - **"Nothing fits" says why.** The answer used to end with "[object Object]". It now gives the reason in words (the land left inside the setbacks, how narrow it is, what was tried), the rules it was held to, and the most that did fit in a quick try.
 - **Units on each building add up to the plan.** Two 12,000 sf apartment buildings of a 24-unit plan were each labelled 11 units while every total said 24. Each building now shows its share of the plan's total (12 and 12) on the drawing, the sheet, the DXF, the pieces list, the plan's numbers and the exported outline.
-- Not pushed or deployed yet: the agents use the live service, so they see this only after it is merged and deployed.
+- The agents use the live service, so they get these fixes once this is merged into main and deployed.
 
 ## 2026-12-03
 
