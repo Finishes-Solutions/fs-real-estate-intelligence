@@ -1,0 +1,131 @@
+{
+ "built": "2026-12-18T15:47:24.870Z",
+ "period": {
+  "start": "2025-01-01",
+  "end": "2026-12-17"
+ },
+ "overall": "degraded",
+ "sources": {
+  "tabs": {
+   "status": "ok",
+   "vintage": "registered 2025-01-01 → 2026-12-17",
+   "detail": "11180 filings listed",
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  },
+  "geocode": {
+   "status": "degraded",
+   "detail": "161 of 376 lookups hit a provider failure (retried next run); switched off: overpass",
+   "retries": 9,
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  },
+  "acs": {
+   "status": "ok",
+   "vintage": "2020-2024 ACS 5-year",
+   "detail": "2020-2024 ACS 5-year is the newest published; 2021-2025 ACS 5-year not released yet",
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  },
+  "area": {
+   "status": "ok",
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  },
+  "markets": {
+   "status": "ok",
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  },
+  "spending": {
+   "status": "ok",
+   "vintage": "BLS CE 2025",
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  },
+  "traffic": {
+   "status": "ok",
+   "vintage": "TxDOT AADT, fetched 2026-12-18",
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  },
+  "flood": {
+   "status": "ok",
+   "vintage": "FEMA NRI December 2025 (data edited 2025-12-16)",
+   "lastSuccess": "2026-12-18T15:47:24.870Z"
+  }
+ },
+ "locations": {
+  "exact": 8390,
+  "address": 439,
+  "street": 963,
+  "intersection": 0,
+  "city": 1306,
+  "unmapped": 82,
+  "approximate": 2269
+ },
+ "geocode": {
+  "lookups": 376,
+  "missed": 55,
+  "errored": 161,
+  "erroredBy": {
+   "overpass": 161
+  },
+  "skipped": 0,
+  "retained": 0,
+  "retries": 9,
+  "providers": {
+   "census": {
+    "requests": 2,
+    "retries": 0,
+    "failures": 0
+   },
+   "oneline": {
+    "requests": 86,
+    "retries": 0,
+    "failures": 0
+   },
+   "txaddr": {
+    "requests": 122,
+    "retries": 0,
+    "failures": 0
+   },
+   "osm": {
+    "requests": 235,
+    "retries": 0,
+    "failures": 0
+   },
+   "maptiler": {
+    "requests": 337,
+    "retries": 0,
+    "failures": 0
+   },
+   "overpass": {
+    "requests": 18,
+    "retries": 9,
+    "failures": 9,
+    "down": true,
+    "downReason": "8 failures in a row; last: failed https://overpass-api.de/api/interpreter: 502",
+    "lastError": "failed https://overpass-api.de/api/interpreter: 502"
+   }
+  }
+ },
+ "removals": {
+  "agedOut": 0,
+  "vanished": [],
+  "lostLocation": [],
+  "unknownDate": [],
+  "window": {
+   "from": "2025-01-01 → 2026-12-02",
+   "to": "2025-01-01 → 2026-12-17"
+  }
+ },
+ "cache": {
+  "tabs": {
+   "deleted": 0,
+   "agedOut": 0,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  },
+  "ai": {
+   "deleted": 10,
+   "agedOut": 0,
+   "superseded": 10,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  }
+ }
+}
