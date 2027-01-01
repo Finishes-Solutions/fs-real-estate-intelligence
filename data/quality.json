@@ -1,0 +1,135 @@
+{
+ "built": "2027-01-01T17:28:57.296Z",
+ "period": {
+  "start": "2025-01-01",
+  "end": "2026-12-31"
+ },
+ "overall": "failed",
+ "sources": {
+  "tabs": {
+   "status": "ok",
+   "vintage": "registered 2025-01-01 → 2026-12-31",
+   "detail": "11744 filings listed",
+   "lastSuccess": "2027-01-01T17:28:57.296Z"
+  },
+  "geocode": {
+   "status": "degraded",
+   "detail": "210 of 808 lookups hit a provider failure (retried next run); switched off: txaddr, overpass",
+   "retries": 28,
+   "lastSuccess": "2027-01-01T17:28:57.296Z"
+  },
+  "acs": {
+   "status": "ok",
+   "vintage": "2020-2024 ACS 5-year",
+   "detail": "2020-2024 ACS 5-year is the newest published; 2022-2026 ACS 5-year not released yet",
+   "lastSuccess": "2027-01-01T17:28:57.296Z"
+  },
+  "area": {
+   "status": "ok",
+   "lastSuccess": "2027-01-01T17:28:57.296Z"
+  },
+  "markets": {
+   "status": "ok",
+   "lastSuccess": "2027-01-01T17:28:57.296Z"
+  },
+  "spending": {
+   "status": "ok",
+   "vintage": "BLS CE 2025",
+   "lastSuccess": "2027-01-01T17:28:57.296Z"
+  },
+  "traffic": {
+   "status": "failed",
+   "error": "Cannot perform query. Invalid query parameters. Unable to perform query. Please check your parameters.",
+   "lastSuccess": null
+  },
+  "flood": {
+   "status": "ok",
+   "vintage": "FEMA NRI December 2025 (data edited 2025-12-16)",
+   "lastSuccess": "2027-01-01T17:28:57.296Z"
+  }
+ },
+ "locations": {
+  "exact": 8751,
+  "address": 516,
+  "street": 1013,
+  "intersection": 6,
+  "city": 1371,
+  "unmapped": 87,
+  "approximate": 2390
+ },
+ "geocode": {
+  "lookups": 808,
+  "missed": 92,
+  "errored": 210,
+  "erroredBy": {
+   "txaddr": 57,
+   "overpass": 154
+  },
+  "skipped": 0,
+  "retained": 0,
+  "retries": 28,
+  "providers": {
+   "census": {
+    "requests": 4,
+    "retries": 0,
+    "failures": 0
+   },
+   "oneline": {
+    "requests": 275,
+    "retries": 0,
+    "failures": 0
+   },
+   "txaddr": {
+    "requests": 261,
+    "retries": 19,
+    "failures": 18,
+    "down": true,
+    "downReason": "8 failures in a row; last: failed https://feature.geographic.texas.gov/arcgis/rest/services/Address_Points/stratmap_address_points_48_most_recent/MapServer/0/query: timed out after 20000 ",
+    "lastError": "failed https://feature.geographic.texas.gov/arcgis/rest/services/Address_Points/stratmap_address_points_48_most_recent/MapServer/0/query: timed out after 20000 "
+   },
+   "osm": {
+    "requests": 400,
+    "retries": 0,
+    "failures": 0
+   },
+   "maptiler": {
+    "requests": 605,
+    "retries": 0,
+    "failures": 0
+   },
+   "overpass": {
+    "requests": 34,
+    "retries": 9,
+    "failures": 11,
+    "down": true,
+    "downReason": "8 failures in a row; last: failed https://overpass-api.de/api/interpreter: network failure (ETIMEDOUT)",
+    "lastError": "failed https://overpass-api.de/api/interpreter: network failure (ETIMEDOUT)"
+   }
+  }
+ },
+ "removals": {
+  "agedOut": 0,
+  "vanished": [],
+  "lostLocation": [],
+  "unknownDate": [],
+  "window": {
+   "from": "2025-01-01 → 2026-12-02",
+   "to": "2025-01-01 → 2026-12-31"
+  }
+ },
+ "cache": {
+  "tabs": {
+   "deleted": 0,
+   "agedOut": 0,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  },
+  "ai": {
+   "deleted": 13,
+   "agedOut": 0,
+   "superseded": 13,
+   "keptInWindow": 0,
+   "unknownDate": 0
+  }
+ }
+}
